@@ -16,6 +16,13 @@ import {
   type ProjectImportSources,
 } from "./project-import";
 import { runDefaultStrategy } from "./strategy";
+import {
+  buildBomLookupQuery,
+  categoryMatchesKind,
+  footprintPackageHint,
+  inferComponentKind,
+  inferredBomCategory,
+} from "./component-kind";
 import { createAgentRuntime, type AgentTestOptions } from "./agent-runtime";
 import { controlAppWindow, type NativeWindowAction } from "./native-window";
 import {
@@ -2259,46 +2266,84 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
       const capturedAt = nowIso().slice(0, 10);
       pushAgentMessage("system", `开始立创查价：共 ${st.items.length} 组物料（优先本地缓存，缺失项实时查立创）…`, "查价");
       for (const item of st.items) {
-        const searchQuery = item.origQuery?.trim() || "";
-        if (!item.origMpn && !item.origLcsc && !searchQuery) {
+        const previousCategory = item.category;
+        const valueDefined =
+          item.sourceType === "bom" && Boolean(item.origQuery?.trim()) && Boolean(item.origValue?.trim());
+        const hintsKind = inferComponentKind(item.refs, item.origPackage, item.origValue ?? "");
+        const packageHint = footprintPackageHint(item.origPackage);
+        const hintedCategory = inferredBomCategory(hintsKind, item.origPackage);
+        if (item.sourceType === "bom") {
+          item.category = hintedCategory ?? "未分类";
+        }
+        const rawQuery = item.origQuery?.trim() || "";
+        const contextualQuery =
+          valueDefined && item.origValue
+            ? buildBomLookupQuery({ refs: item.refs, packageName: item.origPackage, value: item.origValue }) ?? rawQuery
+            : rawQuery;
+        const searchQuery = contextualQuery;
+        if (valueDefined && searchQuery) item.origQuery = searchQuery;
+        const lookupCode = valueDefined ? "" : item.origLcsc;
+        const lookupMpn = valueDefined ? "" : item.origMpn;
+        if (!lookupMpn && !lookupCode && !searchQuery) {
           failed.push({ id: item.id, refs: item.refs, query: item.fnLabel, reason: "未标注 MPN/LCSC/搜索词" });
           continue;
         }
         const hasPrice =
           item.candidates.some((cand) => cand.parts.some((part) => Boolean(part.price))) ||
           item.origParts.some((part) => Boolean(part.price));
+        const categoryStale = valueDefined && !categoryMatchesKind(previousCategory, hintsKind);
         const cacheMissing =
           !force &&
-          Boolean(item.origLcsc || item.origMpn) &&
-          !hasCachedPart({ lcsc: item.origLcsc, mpn: item.origMpn });
+          (valueDefined
+            ? categoryStale
+            : Boolean(lookupCode || lookupMpn) && !hasCachedPart({ lcsc: lookupCode, mpn: lookupMpn }));
         if (hasPrice && !force && !cacheMissing) {
           skipped += 1;
           continue;
         }
         const part = await lookupPart({
-          lcsc: item.origLcsc,
-          mpn: item.origMpn,
+          lcsc: lookupCode,
+          mpn: lookupMpn,
           query: searchQuery || undefined,
+          expectKind: hintsKind,
+          packageHint,
+          valueHint: item.origValue,
           allowCli: true,
         });
         if (!part) {
           failed.push({
             id: item.id,
             refs: item.refs,
-            query: searchQuery || item.origLcsc || item.origMpn,
+            query: searchQuery || lookupCode || lookupMpn,
             reason: "未在本地缓存/立创查询到",
           });
           continue;
         }
         const price = toPriceSource(part, capturedAt);
-        item.origBrand = item.origBrand || part.brand || "";
-        item.origMpn = item.origMpn || part.model || "";
-        item.origLcsc = item.origLcsc || part.code || "";
-        item.origPackage = item.origPackage || part.packageName || "";
-        item.origSpecs = { ...(item.origSpecs ?? {}), ...part.specs };
+        if (valueDefined) {
+          item.origBrand = part.brand || item.origBrand || "";
+          item.origMpn = part.model || "";
+          item.origLcsc = part.code || "";
+          item.origPackage = item.origPackage || part.packageName || "";
+          item.origSpecs = {
+            ...(item.origValue ? { Value: item.origValue } : {}),
+            ...(item.origPackage ? { Footprint: item.origPackage } : {}),
+            ...part.specs,
+          };
+        } else {
+          item.origBrand = item.origBrand || part.brand || "";
+          item.origMpn = item.origMpn || part.model || "";
+          item.origLcsc = item.origLcsc || part.code || "";
+          item.origPackage = item.origPackage || part.packageName || "";
+          item.origSpecs = { ...(item.origSpecs ?? {}), ...part.specs };
+        }
         if (part.stock != null) item.origStock = part.stock;
         if (part.moq != null) item.origMoq = part.moq;
-        if (item.category === "未分类" && part.category) item.category = part.category;
+        if (item.sourceType === "bom") {
+          item.category = hintedCategory ?? (part.category || "未分类");
+        } else if (item.category === "未分类" && part.category) {
+          item.category = part.category;
+        }
         if (/^PDF 解析/.test(item.fnLabel)) {
           const kind = part.category || "解析型号";
           const brandBit = item.origBrand ? `${item.origBrand} ` : "";

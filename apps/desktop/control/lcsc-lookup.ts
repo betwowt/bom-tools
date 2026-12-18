@@ -14,6 +14,12 @@ import { spawn } from "node:child_process";
 import type { PriceSource, PriceTier } from "../src/types";
 import { isRecord } from "./record";
 import { resolveNodeBin } from "./runtime-env";
+import {
+  categoryMatchesKind,
+  packageMatchesHint,
+  specMatchesExpectedValue,
+  type ComponentKind,
+} from "./component-kind";
 
 export interface LookupPart {
   code: string;
@@ -370,6 +376,51 @@ export interface LookupQuery {
   mpn?: string;
   query?: string;
   allowCli?: boolean;
+  /** BOM-derived context used to reject unrelated cache/search hits. */
+  expectKind?: ComponentKind;
+  packageHint?: string;
+  valueHint?: string;
+}
+
+const GENERIC_QUERY_TOKENS: Record<string, true> = {
+  贴片电阻: true,
+  电阻: true,
+  贴片电容: true,
+  电容: true,
+  电感: true,
+  贴片电感: true,
+  无源晶振: true,
+  晶振: true,
+  发光二极管: true,
+  二极管: true,
+  连接器: true,
+  开关: true,
+  保险丝: true,
+  按键: true,
+  磁珠: true,
+  贴片: true,
+};
+const CHIP_PACKAGE_TOKEN_RE = /^(0201|0402|0603|0805|1206|1210|1812|2010|2512)$/;
+
+function querySpecificTokens(query: string): string[] {
+  return query
+    .toLowerCase()
+    .split(/[\s,，]+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length >= 2)
+    .filter((token) => !GENERIC_QUERY_TOKENS[token] && !CHIP_PACKAGE_TOKEN_RE.test(token));
+}
+
+function matchesQuerySpecificToken(part: LookupPart, query: string): boolean {
+  const tokens = querySpecificTokens(query);
+  if (tokens.length === 0) return true;
+  const hay = `${part.model} ${part.brand} ${part.packageName} ${part.category} ${part.description} ${Object.values(part.specs ?? {}).join(" ")}`.toLowerCase();
+  const modelNorm = normalizeModel(part.model);
+  return tokens.some((token) => {
+    if (hay.includes(token)) return true;
+    const norm = normalizeModel(token);
+    return Boolean(norm) && modelNorm.includes(norm);
+  });
 }
 
 /** Resolve a user/agent supplied LCSC code or MPN to a priced part record. */
@@ -379,6 +430,14 @@ export async function lookupPart(input: LookupQuery): Promise<LookupPart | null>
   const mpn = str(input.mpn).trim();
   const query = str(input.query).trim();
   const idx = getIndex();
+  const contextual = Boolean(
+    (input.expectKind && input.expectKind !== "unknown") || input.packageHint || input.valueHint,
+  );
+  const accept = (part: LookupPart): boolean =>
+    categoryMatchesKind(part.category, input.expectKind ?? "unknown") &&
+    packageMatchesHint(part.packageName, input.packageHint) &&
+    specMatchesExpectedValue(input.expectKind ?? "unknown", input.valueHint, part.specs) &&
+    (!contextual || !query || matchesQuerySpecificToken(part, query));
 
   // A full LCSC part URL or C-number.
   const urlCode = codeRaw.match(/[?&]code=([^&]+)/i)?.[1] || codeRaw.match(/\/(C[1-9]\d{0,9})\.html/i)?.[1] || "";
@@ -401,8 +460,11 @@ export async function lookupPart(input: LookupQuery): Promise<LookupPart | null>
   }
   if (query) {
     const cachedRows = idx.findQuery(query);
-    if (cachedRows && cachedRows.length > 0) return cachedRows[0];
-    const scored = idx.searchRows(query);
+    if (cachedRows && cachedRows.length > 0) {
+      const matched = cachedRows.find(accept);
+      if (matched) return matched;
+    }
+    const scored = idx.searchRows(query).filter(accept);
     if (scored.length > 0) return scored[0];
   }
   if (input.allowCli === false) return null;
@@ -414,7 +476,7 @@ export async function lookupPart(input: LookupQuery): Promise<LookupPart | null>
   }
   const searchTerm = mpn || query || (effectiveCode ? effectiveCode : "");
   if (searchTerm) {
-    const rows = await cliSearch(searchTerm);
+    const rows = (await cliSearch(searchTerm)).filter(accept);
     if (rows.length > 0) {
       if (mpn) {
         const exact = rows.find((row) => normalizeModel(row.model) === normalizeModel(mpn));
@@ -426,7 +488,7 @@ export async function lookupPart(input: LookupQuery): Promise<LookupPart | null>
       if (effectiveCode) {
         const exact = rows.find((row) => normalizeCode(row.code) === effectiveCode);
         if (exact) {
-          const detail = await cliDetail(exact.code).catch(() => null);
+          const detail = exact.code ? await cliDetail(exact.code).catch(() => null) : null;
           return detail ?? exact;
         }
       }

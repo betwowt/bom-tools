@@ -12,6 +12,7 @@ import type {
 import { isRecord } from "./record";
 import { projectTmpDir } from "./paths";
 import { parseKicadSource, parseSchematicPdf, type ParsedSource } from "./source-parser";
+import { buildBomLookupQuery, inferComponentKind, inferredBomCategory } from "./component-kind";
 
 /* ------------------------------------------------------------------ */
 /* Output shapes                                                       */
@@ -709,13 +710,15 @@ export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[]
       .filter(Boolean).length;
     const qty = qtyText ? positiveInt(qtyText, 1) : Math.max(1, refCount);
     const fnLabel = value || description || mpn || lcsc || refs;
-    const origQuery = value && !mpn && !lcsc ? value : undefined;
+    const origQuery = value && !mpn && !lcsc ? buildBomLookupQuery({ refs, packageName, value }) : undefined;
+    const kind = inferComponentKind(refs, packageName, value);
+    const inferredCategory = inferredBomCategory(kind, packageName);
     items.push({
       id,
       refs,
       qty,
       fnLabel,
-      category: "未分类",
+      category: inferredCategory ?? "未分类",
       origBrand: manufacturer,
       origMpn: mpn,
       origLcsc: lcsc,
