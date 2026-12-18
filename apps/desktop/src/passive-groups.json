@@ -1,0 +1,282 @@
+[
+ {
+  "refs": "C1,C2,C10,C12,C40,C41",
+  "value": "1u",
+  "footprint": "C_0603_1608Metric",
+  "qty": 6,
+  "dnp": false
+ },
+ {
+  "refs": "C3,C7,C8,C13",
+  "value": "22u/10V",
+  "footprint": "C_0805_2012Metric",
+  "qty": 4,
+  "dnp": false
+ },
+ {
+  "refs": "C4,C9",
+  "value": "100n",
+  "footprint": "C_0402_1005Metric",
+  "qty": 2,
+  "dnp": false
+ },
+ {
+  "refs": "C5,C6,C14,C17,C22,C31,C36,C42,C43",
+  "value": "10u/10V",
+  "footprint": "C_0805_2012Metric",
+  "qty": 9,
+  "dnp": false
+ },
+ {
+  "refs": "C11,C15,C16,C18,C19,C23-C30,C32-C35,C37-C39",
+  "value": "100n",
+  "footprint": "C_0603_1608Metric",
+  "qty": 20,
+  "dnp": false
+ },
+ {
+  "refs": "C20",
+  "value": "1u/50V",
+  "footprint": "C_1206_3216Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "D1",
+  "value": "FAULT / AMB",
+  "footprint": "LED_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "D2",
+  "value": "CHG / RED",
+  "footprint": "LED_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "D3",
+  "value": "3V3 / GRN",
+  "footprint": "LED_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "D5",
+  "value": "RGB 5050",
+  "footprint": "LED_RGB_5050-6",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "F1",
+  "value": "2A PTC",
+  "footprint": "Fuse_1812_4532Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R1,R2",
+  "value": "5.1k 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 2,
+  "dnp": false
+ },
+ {
+  "refs": "R3",
+  "value": "127k 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R4,R65",
+  "value": "3.32k 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 2,
+  "dnp": false
+ },
+ {
+  "refs": "R5,R7",
+  "value": "3.3k",
+  "footprint": "R_0603_1608Metric",
+  "qty": 2,
+  "dnp": false
+ },
+ {
+  "refs": "R6,R34,R40,R41",
+  "value": "2.2k",
+  "footprint": "R_0603_1608Metric",
+  "qty": 4,
+  "dnp": false
+ },
+ {
+  "refs": "R8",
+  "value": "680R",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R9,R15,R42,R50",
+  "value": "22R",
+  "footprint": "R_0603_1608Metric",
+  "qty": 4,
+  "dnp": false
+ },
+ {
+  "refs": "R10-R14,R19-R25,R38,R39,R43-R48,R52,R53,R68",
+  "value": "10k",
+  "footprint": "R_0603_1608Metric",
+  "qty": 23,
+  "dnp": false
+ },
+ {
+  "refs": "R16",
+  "value": "130R 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R17",
+  "value": "100R",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R18,R29-R33,R54-R56",
+  "value": "100k",
+  "footprint": "R_0603_1608Metric",
+  "qty": 9,
+  "dnp": false
+ },
+ {
+  "refs": "R26",
+  "value": "470R",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R27,R28",
+  "value": "220R",
+  "footprint": "R_0603_1608Metric",
+  "qty": 2,
+  "dnp": false
+ },
+ {
+  "refs": "R35,R49,R57",
+  "value": "47k",
+  "footprint": "R_0603_1608Metric",
+  "qty": 3,
+  "dnp": false
+ },
+ {
+  "refs": "R36,R37",
+  "value": "1k",
+  "footprint": "R_0603_1608Metric",
+  "qty": 2,
+  "dnp": false
+ },
+ {
+  "refs": "R51",
+  "value": "64.9R 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R58",
+  "value": "43.2R 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R59-R61",
+  "value": "0R",
+  "footprint": "R_0603_1608Metric",
+  "qty": 3,
+  "dnp": true
+ },
+ {
+  "refs": "R62",
+  "value": "34.0k 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R63",
+  "value": "10k",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": true
+ },
+ {
+  "refs": "R64",
+  "value": "9.31k 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R66",
+  "value": "560k 0.1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R67",
+  "value": "100k 0.1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "R69",
+  "value": "330R 1%",
+  "footprint": "R_0603_1608Metric",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "TP1",
+  "value": "VSYS",
+  "footprint": "TestPoint_Pad_D1.5mm",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "TP2",
+  "value": "+3V3",
+  "footprint": "TestPoint_Pad_D1.5mm",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "TP3",
+  "value": "GND",
+  "footprint": "TestPoint_Pad_D1.5mm",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "TP4",
+  "value": "EN",
+  "footprint": "TestPoint_Pad_D1.5mm",
+  "qty": 1,
+  "dnp": false
+ },
+ {
+  "refs": "TP5",
+  "value": "BOOT",
+  "footprint": "TestPoint_Pad_D1.5mm",
+  "qty": 1,
+  "dnp": false
+ }
+]

@@ -1,0 +1,81 @@
+{
+  "name": "STM32 温湿度监测节点示例",
+  "notes": "示例项目：演示“类目入口 + 参数约束 + 详情核验 + 数据手册核验”的完整找料流程。请按自己的项目修改。",
+  "defaults": {
+    "max_results": 3,
+    "verify": true,
+    "max_verify": 4,
+    "pages": 1,
+    "prefer": ["基础库", "RoHS"],
+    "stock_min": 100,
+    "datasheet": true,
+    "require_datasheet": false,
+    "datasheet_auto_checks": true
+  },
+  "items": [
+    {
+      "id": "mcu",
+      "name": "主控 MCU（STM32F103C8T6）",
+      "category": "单片机(MCU/MPU/SOC)",
+      "query": "STM32F103C8T6",
+      "qty": 1,
+      "params": {
+        "封装": "LQFP-48"
+      },
+      "stock_min": 1000,
+      "prefer": ["基础库"],
+      "note": "兼容 STM32F103C8T6 的 LQFP-48 封装即可"
+    },
+    {
+      "id": "ldo",
+      "name": "3.3V / 500mA LDO",
+      "category": "线性稳压器(LDO)",
+      "query": "LDO 3.3V 500mA SOT-23-5",
+      "qty": 10,
+      "params": {
+        "输出电压": "3.3V",
+        "输出电流": ">=500mA",
+        "输出极性": "正极"
+      },
+      "package": "SOT-23-5",
+      "stock_min": 1000,
+      "max_unit_price": 0.5,
+      "require_tags": ["RoHS"],
+      "prefer": ["基础库", "RoHS"],
+      "datasheet_checks": [
+        { "label": "使能控制(EN/CE)", "expr": "使能" }
+      ],
+      "note": "5V 输入降到 3.3V 给 MCU 与传感器供电"
+    },
+    {
+      "id": "res-10k",
+      "name": "10kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 10kΩ ±1%",
+      "qty": 50,
+      "params": {
+        "阻值": "10kΩ",
+        "精度": "±1%"
+      },
+      "package": "0603",
+      "require_tags": ["基础库"],
+      "prefer": ["基础库"],
+      "stock_min": 1000,
+      "max_unit_price": 0.05
+    },
+    {
+      "id": "cap-100n",
+      "name": "100nF 50V X7R 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 100nF 50V X7R",
+      "qty": 50,
+      "params": {
+        "容值": "100nF",
+        "温度系数": "X7R"
+      },
+      "package": "0603",
+      "prefer": ["基础库"],
+      "stock_min": 1000
+    }
+  ]
+}

@@ -1,0 +1,2051 @@
+{
+  "project": "STM32 温湿度监测节点示例",
+  "notes": "示例项目：演示“类目入口 + 参数约束 + 详情核验 + 数据手册核验”的完整找料流程。请按自己的项目修改。",
+  "generatedAt": "2026-12-17T02:55:49.934Z",
+  "engine": "edge",
+  "defaults": {
+    "max_results": 3,
+    "verify": true,
+    "max_verify": 4,
+    "pages": 1,
+    "stock_min": 100,
+    "prefer": [
+      "基础库",
+      "RoHS"
+    ],
+    "prefer_brands": [],
+    "exclude_keywords": [],
+    "exclude_brands": [],
+    "datasheet": true,
+    "require_datasheet": false,
+    "datasheet_checks": [],
+    "datasheet_auto_checks": true
+  },
+  "items": [
+    {
+      "id": "mcu",
+      "name": "主控 MCU（STM32F103C8T6）",
+      "note": "兼容 STM32F103C8T6 的 LQFP-48 封装即可",
+      "qty": 1,
+      "query": "STM32F103C8T6",
+      "category": "单片机(MCU/MPU/SOC)",
+      "effectiveQuery": "STM32F103C8T6",
+      "constraints": [
+        {
+          "kind": "param",
+          "text": "封装 LQFP-48"
+        },
+        {
+          "kind": "category",
+          "text": "类目 ∈ 单片机(MCU/MPU/SOC)"
+        },
+        {
+          "kind": "stock_min",
+          "text": "库存 ≥ 1000"
+        }
+      ],
+      "search": {
+        "flow": "category-keyword",
+        "query": "STM32F103C8T6",
+        "urls": [
+          "https://so.szlcsc.com/global.html?k=STM32F103C8T6"
+        ],
+        "pages": 1,
+        "totalText": "自营结果数48",
+        "rowsSeen": 30,
+        "passedConstraints": 2,
+        "rejectedByConstraints": 28
+      },
+      "status": "selected",
+      "selected": {
+        "code": "C8734",
+        "model": "STM32F103C8T6",
+        "brand": "ST(意法半导体)",
+        "packageName": "LQFP-48(7x7)",
+        "category": "单片机(MCU/MPU/SOC)",
+        "description": "特性：Arm 32位Cortex-M3 CPU内核。最高72 MHz频率，在0等待状态内存访问时性能为1.25 DMIPS/MHz (DPrystone 2.1)。单周期乘法和硬件除法。64或128 KB的闪存。20 KB的SRAM。2.0至3.6V的应用电源和I/O",
+        "url": "https://item.szlcsc.com/9243.html",
+        "detailUrl": "https://item.szlcsc.com/9243.html",
+        "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20220812/8363ACEC51AD55ECEB84799464F7CB85.pdf",
+        "prices": [
+          {
+            "minQty": 1,
+            "price": 8.85
+          },
+          {
+            "minQty": 10,
+            "price": 7.65
+          },
+          {
+            "minQty": 30,
+            "price": 6.8
+          },
+          {
+            "minQty": 250,
+            "price": 6.03,
+            "originalPrice": 1507.5
+          },
+          {
+            "minQty": 500,
+            "price": 5.67,
+            "originalPrice": 1417.5
+          },
+          {
+            "minQty": 1000,
+            "price": 5.52,
+            "originalPrice": 1380
+          }
+        ],
+        "moq": 1,
+        "stock": 40135,
+        "stockText": "14,510",
+        "stockApprox": false,
+        "packText": "250个/托盘",
+        "tags": [
+          "爆款",
+          "RoHS",
+          "扩展库",
+          "SMT补贴",
+          "嘉立创库存208K+",
+          "运费券",
+          "私有库",
+          "下单最高享折扣",
+          "数据手册"
+        ],
+        "specs": {
+          "CPU内核": "ARM Cortex-M3",
+          "CPU最大主频": "72MHz",
+          "CPU位数": "32 Bit",
+          "程序存储容量": "64KB",
+          "程序存储器类型": "FLASH",
+          "RAM容量": "20KB",
+          "EEPROM容量": "-",
+          "I/O数量": "37",
+          "ADC(位数)": "12bit",
+          "振荡器类型": "内置",
+          "工作电压": "2V~3.6V",
+          "工作温度": "-40℃~+85℃"
+        },
+        "verified": true,
+        "datasheetInfo": {
+          "ok": true,
+          "url": "https://atta.szlcsc.com/upload/public/pdf/source/20220812/8363ACEC51AD55ECEB84799464F7CB85.pdf",
+          "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C8734_STM32F103C8T6.pdf",
+          "relativePath": "datasheets/C8734_STM32F103C8T6.pdf",
+          "bytes": 2077497,
+          "cached": true,
+          "totalPages": 116,
+          "checks": [
+            {
+              "label": "封装 LQFP-48",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![A-Za-z0-9])LQFP[\\s\\-]?48(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 1,
+                  "text": "5 mm VFQFPN36 6 × 6 mm LQFP100 14 × 14 mm LQFP64 10 × 10 mm LQFP48 7 × 7 mm UFQFPN48 7 × 7 mm www.st.com"
+                },
+                {
+                  "page": 4,
+                  "text": ". . . . . . . . . . . . . . . . . . . . . . . . . . 98 6.8 LQFP48 package information . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 101"
+                }
+              ]
+            }
+          ],
+          "total": 1,
+          "totalChecks": 1,
+          "foundCount": 1,
+          "notFound": [],
+          "missingRequired": [],
+          "textLength": 177484,
+          "scanned": false
+        },
+        "pricing": {
+          "unitPrice": 8.85,
+          "orderQty": 1,
+          "requestedQty": 1,
+          "tierMinQty": 1
+        },
+        "unitPrice": 8.85,
+        "subtotal": 8.85,
+        "score": 34.26,
+        "reasons": [
+          "关键词命中 stm32f103c8t6 +6",
+          "偏好 RoHS +3",
+          "数据手册已下载 +2",
+          "数据手册命中 1/1 项 +1.5",
+          "本项总价有优势 +10.7"
+        ],
+        "checks": [
+          {
+            "label": "封装 LQFP-48",
+            "status": "pass",
+            "expected": "LQFP-48",
+            "actual": "LQFP-48(7x7)",
+            "reason": "满足"
+          },
+          {
+            "label": "类目 ∈ 单片机(MCU/MPU/SOC)",
+            "status": "pass",
+            "expected": "单片机(MCU/MPU/SOC)",
+            "actual": "单片机(MCU/MPU/SOC)",
+            "reason": "满足"
+          },
+          {
+            "label": "库存 ≥ 1000",
+            "status": "pass",
+            "expected": 1000,
+            "actual": "14,510",
+            "reason": "满足"
+          }
+        ],
+        "verifyError": ""
+      },
+      "alternatives": [
+        {
+          "code": "C129291",
+          "model": "GD32F330C8T6",
+          "brand": "GigaDevice(兆易创新)",
+          "packageName": "LQFP-48(7x7)",
+          "category": "单片机(MCU/MPU/SOC)",
+          "description": "管脚分布与 STM32F103C8T6 STM32F030C8T6 相同，本芯片采用Cortex-M4内核，性能更好。",
+          "url": "https://item.szlcsc.com/140577.html",
+          "detailUrl": "https://item.szlcsc.com/140577.html",
+          "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20180125/C129291_15168614716081301487.pdf",
+          "prices": [
+            {
+              "minQty": 1,
+              "price": 6.32
+            },
+            {
+              "minQty": 10,
+              "price": 5.1
+            },
+            {
+              "minQty": 30,
+              "price": 4.49
+            },
+            {
+              "minQty": 250,
+              "price": 3.88,
+              "originalPrice": 970
+            },
+            {
+              "minQty": 500,
+              "price": 3.52,
+              "originalPrice": 880
+            },
+            {
+              "minQty": 1000,
+              "price": 3.34,
+              "originalPrice": 835
+            }
+          ],
+          "moq": 1,
+          "stock": 3835,
+          "stockText": "3,835",
+          "stockApprox": false,
+          "packText": "250个/托盘",
+          "tags": [
+            "扩展库",
+            "SMT补贴",
+            "嘉立创库存4361",
+            "运费券",
+            "私有库",
+            "下单最高享折扣",
+            "数据手册"
+          ],
+          "specs": {
+            "CPU内核": "ARM Cortex-M4",
+            "CPU最大主频": "84MHz",
+            "CPU位数": "32 Bit",
+            "程序存储容量": "64KB",
+            "程序存储器类型": "FLASH",
+            "RAM容量": "8KB",
+            "EEPROM容量": "-",
+            "I/O数量": "39",
+            "ADC(位数)": "12bit",
+            "DAC(位数)": "-",
+            "振荡器类型": "内置+外置",
+            "工作电压": "2.6V~3.6V",
+            "工作温度": "-40℃~+85℃",
+            "功能特性": "上电复位(POR)"
+          },
+          "verified": true,
+          "datasheetInfo": {
+            "ok": true,
+            "url": "https://atta.szlcsc.com/upload/public/pdf/source/20180125/C129291_15168614716081301487.pdf",
+            "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C129291_GD32F330C8T6.pdf",
+            "relativePath": "datasheets/C129291_GD32F330C8T6.pdf",
+            "bytes": 1022162,
+            "cached": true,
+            "totalPages": 49,
+            "checks": [
+              {
+                "label": "封装 LQFP-48",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![A-Za-z0-9])LQFP[\\s\\-]?48(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 4,
+                    "text": ".................................... 8 Figure 3. GD32F330Cx LQFP48 pinouts ................................................................................."
+                  },
+                  {
+                    "page": 7,
+                    "text": ") 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 Package TSSOP20 QFN28 QFN32 LQFP48 LQFP64"
+                  }
+                ]
+              }
+            ],
+            "total": 1,
+            "totalChecks": 1,
+            "foundCount": 1,
+            "notFound": [],
+            "missingRequired": [],
+            "textLength": 66420,
+            "scanned": false
+          },
+          "pricing": {
+            "unitPrice": 6.32,
+            "orderQty": 1,
+            "requestedQty": 1,
+            "tierMinQty": 1
+          },
+          "unitPrice": 6.32,
+          "subtotal": 6.32,
+          "score": 29.1,
+          "reasons": [
+            "关键词命中 stm32f103c8t6 +2",
+            "数据手册已下载 +2",
+            "数据手册命中 1/1 项 +1.5",
+            "本项总价有优势 +15.0"
+          ],
+          "checks": [
+            {
+              "label": "封装 LQFP-48",
+              "status": "pass",
+              "expected": "LQFP-48",
+              "actual": "LQFP-48(7x7)",
+              "reason": "满足"
+            },
+            {
+              "label": "类目 ∈ 单片机(MCU/MPU/SOC)",
+              "status": "pass",
+              "expected": "单片机(MCU/MPU/SOC)",
+              "actual": "单片机(MCU/MPU/SOC)",
+              "reason": "满足"
+            },
+            {
+              "label": "库存 ≥ 1000",
+              "status": "pass",
+              "expected": 1000,
+              "actual": "3,835",
+              "reason": "满足"
+            }
+          ],
+          "verifyError": ""
+        }
+      ],
+      "trace": {
+        "search": [
+          {
+            "page": 1,
+            "url": "https://so.szlcsc.com/global.html?k=STM32F103C8T6",
+            "rows": 30,
+            "totalText": "自营结果数48",
+            "title": "STM32F103C8T6_STM32F103C8T6采购信息-立创电子元器件商城",
+            "flow": "category-keyword"
+          }
+        ],
+        "rejectedByConstraints": 28,
+        "verify": [
+          {
+            "code": "C8734",
+            "url": "https://item.szlcsc.com/9243.html",
+            "status": "verified"
+          },
+          {
+            "code": "C129291",
+            "url": "https://item.szlcsc.com/140577.html",
+            "status": "verified"
+          }
+        ],
+        "verifyTried": 2,
+        "verifyBudgetExhausted": false
+      }
+    },
+    {
+      "id": "ldo",
+      "name": "3.3V / 500mA LDO",
+      "note": "5V 输入降到 3.3V 给 MCU 与传感器供电",
+      "qty": 10,
+      "query": "LDO 3.3V 500mA SOT-23-5",
+      "category": "线性稳压器(LDO)",
+      "effectiveQuery": "线性稳压器(LDO) LDO 3.3V 500mA SOT-23-5",
+      "constraints": [
+        {
+          "kind": "param",
+          "text": "输出电压 3.3V"
+        },
+        {
+          "kind": "param",
+          "text": "输出电流 >=500mA"
+        },
+        {
+          "kind": "param",
+          "text": "输出极性 正极"
+        },
+        {
+          "kind": "package",
+          "text": "封装 ∈ SOT-23-5"
+        },
+        {
+          "kind": "category",
+          "text": "类目 ∈ 线性稳压器(LDO)"
+        },
+        {
+          "kind": "tag",
+          "text": "要求标签 RoHS"
+        },
+        {
+          "kind": "stock_min",
+          "text": "库存 ≥ 1000"
+        },
+        {
+          "kind": "max_unit_price",
+          "text": "单价 ≤ ￥0.5"
+        }
+      ],
+      "search": {
+        "flow": "category-keyword",
+        "query": "线性稳压器(LDO) LDO 3.3V 500mA SOT-23-5",
+        "urls": [
+          "https://so.szlcsc.com/global.html?k=%E7%BA%BF%E6%80%A7%E7%A8%B3%E5%8E%8B%E5%99%A8%28LDO%29+LDO+3.3V+500mA+SOT-23-5"
+        ],
+        "pages": 1,
+        "totalText": "自营结果数1500+",
+        "rowsSeen": 30,
+        "passedConstraints": 3,
+        "rejectedByConstraints": 27
+      },
+      "status": "selected",
+      "selected": {
+        "code": "C7434207",
+        "model": "RT9013-33GB-MS",
+        "brand": "MSKSEMI(美森科)",
+        "packageName": "SOT-23-5",
+        "category": "线性稳压器(LDO)",
+        "description": "输出类型：固定 输出极性：正 最大输入电压：5.5V 输出电压：3.3V 输出电流：500mA 电源纹波抑制比(PSRR)：75dB@(1kHz)后面-MS代表品牌",
+        "url": "https://item.szlcsc.com/8445383.html",
+        "detailUrl": "https://item.szlcsc.com/8445383.html",
+        "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20230705/1D6536D82D93AC1E044F3DAE104751D9.pdf",
+        "prices": [
+          {
+            "minQty": 10,
+            "price": 0.33934,
+            "originalPrice": 0.3572
+          },
+          {
+            "minQty": 100,
+            "price": 0.27322,
+            "originalPrice": 0.2876
+          },
+          {
+            "minQty": 300,
+            "price": 0.24016,
+            "originalPrice": 0.2528
+          },
+          {
+            "minQty": 3000,
+            "price": 0.191235,
+            "originalPrice": 0.2013
+          },
+          {
+            "minQty": 6000,
+            "price": 0.17138,
+            "originalPrice": 0.1804
+          },
+          {
+            "minQty": 9000,
+            "price": 0.1615,
+            "originalPrice": 0.17
+          }
+        ],
+        "moq": 10,
+        "stock": 199285,
+        "stockText": "199,280",
+        "stockApprox": false,
+        "packText": "3000个/圆盘",
+        "tags": [
+          "RoHS",
+          "扩展库",
+          "SMT补贴",
+          "嘉立创库存208K+",
+          "私有库",
+          "下单最高享折扣",
+          "数据手册"
+        ],
+        "specs": {
+          "输出极性": "正极",
+          "工作电压": "5.5V",
+          "输出电压": "3.3V",
+          "输出电流": "500mA",
+          "电源纹波抑制比(PSRR)": "75dB@(1kHz)",
+          "压差": "100mV@(100mA)；300mV@(200mA)",
+          "静态电流(Iq)": "60uA",
+          "噪声": "50uVrms",
+          "功能特性": "过流保护；使能控制；短路保护",
+          "工作温度": "-40℃~+85℃",
+          "输出类型": "固定",
+          "输出通道数": "1"
+        },
+        "verified": true,
+        "datasheetInfo": {
+          "ok": true,
+          "url": "https://atta.szlcsc.com/upload/public/pdf/source/20230705/1D6536D82D93AC1E044F3DAE104751D9.pdf",
+          "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C7434207_RT9013-33GB-MS.pdf",
+          "relativePath": "datasheets/C7434207_RT9013-33GB-MS.pdf",
+          "bytes": 742229,
+          "cached": true,
+          "totalPages": 9,
+          "checks": [
+            {
+              "label": "使能控制(EN/CE)",
+              "source": "user",
+              "required": false,
+              "pattern": "使能",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 2,
+                  "text": "封装 管脚分布图 SOT-23-5 管脚号 管脚名 描述 1 VIN 电源端 2 GND 接地端 3 CE 即EN ，使能端 4 NC 悬空 5 VOUT 输出端  输出范围：1.2V-5.0V  500mA 输出电流  高电源抑制比：75 分贝 1 千赫  极低的静态偏置电流: 60uA ("
+                },
+                {
+                  "page": 6,
+                  "text": "1.02 V 输入电压 VIN 5.5 V 最大输出电流 IOUTmax VIN=Vout+1V 500 mA CE 使能电压 VCE(Note3) VIN=Vout+1V 1.1 mV 负载特性 ∆ VOUT VIN=Vout+1V, 1mA≤ IOUT≤ 100mA 50 mV 压差 (Note"
+                }
+              ]
+            },
+            {
+              "label": "输出电压 3.3V",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![\\d.])(?:\\+?3.3\\s*V|\\+?3300\\s*mV|\\+?3300.0\\s*mV|\\+?3,?300\\s*mV|\\+?0.0033\\s*kV)(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 3,
+                  "text": "3-5 2.8V RT9013-30GB-MS SOT-23-5 3V RT9013-33GB-MS SOT-23-5 3.3V 订购信息 RT9013 GB MS"
+                }
+              ]
+            },
+            {
+              "label": "输出电流 >=500mA",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![\\d.])(?:\\+?0.5\\s*A|\\+?500\\s*mA|\\+?500.0\\s*mA)(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 2,
+                  "text": "GND 接地端 3 CE 即EN ，使能端 4 NC 悬空 5 VOUT 输出端  输出范围：1.2V-5.0V  500mA 输出电流  高电源抑制比：75 分贝 1 千赫  极低的静态偏置电流: 60uA (典型)  在关机模式下小于 1uA  交界处的温度运作为-40℃至+85℃ 特点 应用"
+                },
+                {
+                  "page": 2,
+                  "text": "降压型电压稳压器。这些器件具 有很低的静态偏置电流 (60uA Typ. ) ，它们能在输入、输出电压差极小的情况下提 500mA 的输出电流，并且 仍能保持 良好的调整率。 由于输入输出间的电压差很小和静态偏置电流很小，这些器件特别适用于希望延长有 用电池寿命的电 池供电类产品，如计算机、消费类产品和工业设"
+                }
+              ]
+            },
+            {
+              "label": "封装 SOT-23-5",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![A-Za-z0-9])SOT[\\s\\-]?23[\\s\\-]?5(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 2,
+                  "text": "/ GSM 移动电话  PDAS/MP3  WLAN 和蓝牙设备  无绳电话  电池供电系统 封装 管脚分布图 SOT-23-5 管脚号 管脚名 描述 1 VIN 电源端 2 GND 接地端 3 CE 即EN ，使能端 4 NC 悬空 5 VOUT 输出端  输出范围：1.2V-5.0V  500mA"
+                },
+                {
+                  "page": 3,
+                  "text": "ksemi Incorporated 型号系列 输出电压 品牌标识 型号 封装 输出电压 RT9013-12GB-MS SOT-23-5 1.2V RT9013-15GB-MS SOT-23-5 1.5V RT9013-18GB-MS SOT-23-5 1.8V RT9013-25GB-M SOT-23-5 2.5"
+                }
+              ]
+            }
+          ],
+          "total": 4,
+          "totalChecks": 4,
+          "foundCount": 4,
+          "notFound": [],
+          "missingRequired": [],
+          "textLength": 6086,
+          "scanned": false
+        },
+        "pricing": {
+          "unitPrice": 0.33934,
+          "orderQty": 10,
+          "requestedQty": 10,
+          "tierMinQty": 10
+        },
+        "unitPrice": 0.33934,
+        "subtotal": 3.3934,
+        "score": 49.57,
+        "reasons": [
+          "关键词命中 ldo、3.3v、500ma、sot-23-5 +12",
+          "偏好 RoHS +3",
+          "数据手册已下载 +2",
+          "数据手册命中 4/4 项 +6.0",
+          "本项总价有优势 +14.6"
+        ],
+        "checks": [
+          {
+            "label": "输出电压 3.3V",
+            "status": "pass",
+            "expected": "3.3V",
+            "actual": "3.3V",
+            "reason": "满足"
+          },
+          {
+            "label": "输出电流 >=500mA",
+            "status": "pass",
+            "expected": ">=500mA",
+            "actual": "500mA",
+            "reason": "满足"
+          },
+          {
+            "label": "输出极性 正极",
+            "status": "pass",
+            "expected": "正极",
+            "actual": "正极",
+            "reason": "满足"
+          },
+          {
+            "label": "封装 ∈ SOT-23-5",
+            "status": "pass",
+            "expected": "SOT-23-5",
+            "actual": "SOT-23-5",
+            "reason": "满足"
+          },
+          {
+            "label": "类目 ∈ 线性稳压器(LDO)",
+            "status": "pass",
+            "expected": "线性稳压器(LDO)",
+            "actual": "线性稳压器(LDO)",
+            "reason": "满足"
+          },
+          {
+            "label": "要求标签 RoHS",
+            "status": "pass",
+            "expected": "RoHS",
+            "actual": "RoHS、扩展库、SMT补贴、嘉立创库存208K+、私有库、下单最高享折扣、数据手册",
+            "reason": "满足"
+          },
+          {
+            "label": "库存 ≥ 1000",
+            "status": "pass",
+            "expected": 1000,
+            "actual": "199,280",
+            "reason": "满足"
+          },
+          {
+            "label": "单价 ≤ ￥0.5",
+            "status": "pass",
+            "expected": 0.5,
+            "actual": "￥0.33934（10 个档）",
+            "reason": "满足"
+          }
+        ],
+        "verifyError": ""
+      },
+      "alternatives": [
+        {
+          "code": "C82942",
+          "model": "ME6211C33M5G-N",
+          "brand": "MICRONE(南京微盟)",
+          "packageName": "SOT-23-5",
+          "category": "线性稳压器(LDO)",
+          "description": "是高精度、低噪声的CMOS LDO稳压器。具有低输出噪声、高纹波抑制比、低压差和非常快的开启时间，适用于当今前沿的移动电话。内部包括参考电压源、误差放大器、驱动晶体管、电流限制器和相位补偿器。电流限制器的折返电路也作为输出电流限制器和输出引脚的短路保护。还与低ESR陶瓷电容器完全兼容，可降低成本并提高输出稳定性。即使在频繁的负载波动期间，由于在很宽的频率范围内实现了出色的瞬态响应性能和高PSRR，也能保持高水平的输出稳定性。CE功能允许关闭稳压器的输出，从而大大降低功耗。",
+          "url": "https://item.szlcsc.com/84106.html",
+          "detailUrl": "https://item.szlcsc.com/84106.html",
+          "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20260922/E09393D8C99FBF717FF626B0B8E00241.pdf",
+          "prices": [
+            {
+              "minQty": 10,
+              "price": 0.3297
+            },
+            {
+              "minQty": 100,
+              "price": 0.2577
+            },
+            {
+              "minQty": 300,
+              "price": 0.2206
+            },
+            {
+              "minQty": 3000,
+              "price": 0.1901,
+              "originalPrice": 570.3
+            },
+            {
+              "minQty": 6000,
+              "price": 0.1795,
+              "originalPrice": 538.5
+            },
+            {
+              "minQty": 9000,
+              "price": 0.1723,
+              "originalPrice": 516.9
+            }
+          ],
+          "moq": 10,
+          "stock": 96385,
+          "stockText": "96,380",
+          "stockApprox": false,
+          "packText": "3000个/圆盘",
+          "tags": [
+            "爆款",
+            "RoHS",
+            "扩展库",
+            "SMT补贴",
+            "嘉立创库存99K+",
+            "运费券",
+            "私有库",
+            "下单最高享折扣",
+            "数据手册"
+          ],
+          "specs": {
+            "输出极性": "正极",
+            "工作电压": "6V",
+            "输出电压": "3.3V",
+            "输出电流": "500mA",
+            "电源纹波抑制比(PSRR)": "70dB@(1kHz)",
+            "压差": "120mV@(100mA)",
+            "静态电流(Iq)": "60uA",
+            "噪声": "50uVrms",
+            "功能特性": "使能控制；短路保护；过流保护",
+            "工作温度": "-40℃~+150℃",
+            "输出类型": "固定",
+            "输出通道数": "1"
+          },
+          "verified": true,
+          "datasheetInfo": {
+            "ok": true,
+            "url": "https://atta.szlcsc.com/upload/public/pdf/source/20260922/E09393D8C99FBF717FF626B0B8E00241.pdf",
+            "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C82942_ME6211C33M5G-N.pdf",
+            "relativePath": "datasheets/C82942_ME6211C33M5G-N.pdf",
+            "bytes": 916083,
+            "cached": true,
+            "totalPages": 23,
+            "checks": [
+              {
+                "label": "使能控制(EN/CE)",
+                "source": "user",
+                "required": false,
+                "pattern": "使能",
+                "found": false,
+                "snippets": []
+              },
+              {
+                "label": "输出电压 3.3V",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![\\d.])(?:\\+?3.3\\s*V|\\+?3300\\s*mV|\\+?3300.0\\s*mV|\\+?3,?300\\s*mV|\\+?0.0033\\s*kV)(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 1,
+                    "text": "E 脚可将输出关断，在关断后的功耗只有 1uA 以下。 特点  最大输出电流：500mA（VIN＝4.3V，VOUT＝3.3V）  低压差：100mV@ IOUT =100mA  工作电压范围：1.2V ~ 6.0V  输出电压范围：0.8V~5.0V（步长 0.1V）  高输出精度：±1％ "
+                  },
+                  {
+                    "page": 3,
+                    "text": "5:SOT353 N6:DFN6 U4:FBP4 输出电压 08:0.8V 12:1.2V 18:1.8V …… 33:3.3V 50:5.0V 版本或功能 产品品种号 产品类别号 公司标志 新版本 产品型号 产品功能 输出电压 封装形式 ME6211A12PG-N CE 端内置高电平 1.2V SOT89"
+                  }
+                ]
+              },
+              {
+                "label": "输出电流 >=500mA",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![\\d.])(?:\\+?0.5\\s*A|\\+?500\\s*mA|\\+?500.0\\s*mA)(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 1,
+                    "text": "手持及射频产品上。通过控制芯 片上的 CE 脚可将输出关断，在关断后的功耗只有 1uA 以下。 特点  最大输出电流：500mA（VIN＝4.3V，VOUT＝3.3V）  低压差：100mV@ IOUT =100mA  工作电压范围：1.2V ~ 6.0V  输出电压范围：0.8V~5.0V（步长 0"
+                  },
+                  {
+                    "page": 8,
+                    "text": "0.99 VOUT (T) (Note 1) X 1.01 V 最大输出电流 IOUTMAX VIN= VOUT+1V 500 mA 负载特性 ∆VOUT VIN= VOUT+1V , 1mA≤IOUT≤100mA 8 mV 压差 (Note 3) VDIF1 IOUT =100mA 100 mV VDIF2"
+                  }
+                ]
+              },
+              {
+                "label": "封装 SOT-23-5",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![A-Za-z0-9])SOT[\\s\\-]?23[\\s\\-]?5(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 1,
+                    "text": "形式  3-pin SOT89-3，SOT23-3  4-pin SOT343R，FBP1*1-4  5-pin SOT23-5，SOT353  6-pin DFN2*2-6"
+                  },
+                  {
+                    "page": 3,
+                    "text": "23 ME6211 选购指南 ME 62 11 X XX X G-N 环保标识 封装形式 M3:SOT23-3 M5:SOT23-5 P:SOT89-3 R4:SOT343R R5:SOT353 N6:DFN6 U4:FBP4 输出电压 08:0.8V 12:1.2V 18:1.8V …… 33:3.3V 50"
+                  }
+                ]
+              }
+            ],
+            "total": 4,
+            "totalChecks": 4,
+            "foundCount": 3,
+            "notFound": [
+              "使能控制(EN/CE)"
+            ],
+            "missingRequired": [],
+            "textLength": 17822,
+            "scanned": false
+          },
+          "pricing": {
+            "unitPrice": 0.3297,
+            "orderQty": 10,
+            "requestedQty": 10,
+            "tierMinQty": 10
+          },
+          "unitPrice": 0.3297,
+          "subtotal": 3.297,
+          "score": 48.46,
+          "reasons": [
+            "关键词命中 ldo、3.3v、500ma、sot-23-5 +12",
+            "偏好 RoHS +3",
+            "数据手册已下载 +2",
+            "数据手册命中 3/4 项 +4.5",
+            "本项总价有优势 +15.0"
+          ],
+          "checks": [
+            {
+              "label": "输出电压 3.3V",
+              "status": "pass",
+              "expected": "3.3V",
+              "actual": "3.3V",
+              "reason": "满足"
+            },
+            {
+              "label": "输出电流 >=500mA",
+              "status": "pass",
+              "expected": ">=500mA",
+              "actual": "500mA",
+              "reason": "满足"
+            },
+            {
+              "label": "输出极性 正极",
+              "status": "pass",
+              "expected": "正极",
+              "actual": "正极",
+              "reason": "满足"
+            },
+            {
+              "label": "封装 ∈ SOT-23-5",
+              "status": "pass",
+              "expected": "SOT-23-5",
+              "actual": "SOT-23-5",
+              "reason": "满足"
+            },
+            {
+              "label": "类目 ∈ 线性稳压器(LDO)",
+              "status": "pass",
+              "expected": "线性稳压器(LDO)",
+              "actual": "线性稳压器(LDO)",
+              "reason": "满足"
+            },
+            {
+              "label": "要求标签 RoHS",
+              "status": "pass",
+              "expected": "RoHS",
+              "actual": "爆款、RoHS、扩展库、SMT补贴、嘉立创库存99K+、运费券、私有库、下单最高享折扣、数据手册",
+              "reason": "满足"
+            },
+            {
+              "label": "库存 ≥ 1000",
+              "status": "pass",
+              "expected": 1000,
+              "actual": "96,380",
+              "reason": "满足"
+            },
+            {
+              "label": "单价 ≤ ￥0.5",
+              "status": "pass",
+              "expected": 0.5,
+              "actual": "￥0.3297（10 个档）",
+              "reason": "满足"
+            }
+          ],
+          "verifyError": ""
+        },
+        {
+          "code": "C22435027",
+          "model": "RY6050-33M5R",
+          "brand": "RYCHiP(蕊源)",
+          "packageName": "SOT-23-5",
+          "category": "线性稳压器(LDO)",
+          "description": "RY6050系列是高精度、低噪声的CMOS低压差（LDO）电压调节器。它具有低输出噪声、高纹波抑制比、低压差和极快的开启时间。RY6050的限流反馈电路还可作为输出限流和输出引脚的短路保护",
+          "url": "https://item.szlcsc.com/24061143.html",
+          "detailUrl": "https://item.szlcsc.com/24061143.html",
+          "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20250514/5FBD398E4843804D820D794DF5B8B7D4.pdf",
+          "prices": [
+            {
+              "minQty": 20,
+              "price": 0.2125
+            },
+            {
+              "minQty": 200,
+              "price": 0.1666
+            },
+            {
+              "minQty": 600,
+              "price": 0.1411
+            },
+            {
+              "minQty": 2000,
+              "price": 0.1258,
+              "originalPrice": 377.4
+            },
+            {
+              "minQty": 10000,
+              "price": 0.1125,
+              "originalPrice": 337.5
+            },
+            {
+              "minQty": 20000,
+              "price": 0.1053,
+              "originalPrice": 315.9
+            }
+          ],
+          "moq": 20,
+          "stock": 21716,
+          "stockText": "21,700",
+          "stockApprox": false,
+          "packText": "3000个/圆盘",
+          "tags": [
+            "RoHS",
+            "扩展库",
+            "SMT补贴",
+            "嘉立创库存21K+",
+            "运费券",
+            "私有库",
+            "下单最高享折扣",
+            "数据手册"
+          ],
+          "specs": {
+            "输出极性": "正极",
+            "工作电压": "5.5V",
+            "输出电压": "3.3V",
+            "输出电流": "500mA",
+            "电源纹波抑制比(PSRR)": "70dB@(1kHz)",
+            "压差": "60mV@(100mA)",
+            "静态电流(Iq)": "28uA",
+            "噪声": "-",
+            "功能特性": "使能控制；过流保护；短路保护；热关断",
+            "工作温度": "-40℃~+85℃",
+            "输出类型": "固定",
+            "输出通道数": "-"
+          },
+          "verified": true,
+          "datasheetInfo": {
+            "ok": true,
+            "url": "https://atta.szlcsc.com/upload/public/pdf/source/20250514/5FBD398E4843804D820D794DF5B8B7D4.pdf",
+            "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C22435027_RY6050-33M5R.pdf",
+            "relativePath": "datasheets/C22435027_RY6050-33M5R.pdf",
+            "bytes": 913416,
+            "cached": true,
+            "totalPages": 14,
+            "checks": [
+              {
+                "label": "使能控制(EN/CE)",
+                "source": "user",
+                "required": false,
+                "pattern": "使能",
+                "found": false,
+                "snippets": []
+              },
+              {
+                "label": "输出电压 3.3V",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![\\d.])(?:\\+?3.3\\s*V|\\+?3300\\s*mV|\\+?3300.0\\s*mV|\\+?3,?300\\s*mV|\\+?0.0033\\s*kV)(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 3,
+                    "text": "3 3000PCS 70606127 RY6050-33M3R RY6050-33M3R High PSRR LDO, 3.3V, SOT23-3 SOT23-3 3000PCS 70606128 RY6050-36M3R RY6050-36M3R High PSRR LDO, 3.6V, SOT23-3"
+                  },
+                  {
+                    "page": 4,
+                    "text": "5 3000PCS 70606107 RY6050-33M5R RY6050-33M5R High PSRR LDO, 3.3V, SOT23-5 SOT23-5 3000PCS 70606108 RY6050-36M5R RY6050-36M5R High PSRR LDO, 3.6V, SOT23-5"
+                  }
+                ]
+              },
+              {
+                "label": "输出电流 >=500mA",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![\\d.])(?:\\+?0.5\\s*A|\\+?500\\s*mA|\\+?500.0\\s*mA)(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 1,
+                    "text": "rychip.com http://www.rychip.com ©RYCHIP Semiconductor Inc. 500mA High PSRR, Low Noise, Low Power LDO Page 1 / 14 Features • Input Voltage Range: 2V to 5.5"
+                  },
+                  {
+                    "page": 2,
+                    "text": "rychip.com http://www.rychip.com ©RYCHIP Semiconductor Inc. 500mA High PSRR, Low Noise, Low Power LDO Page 2 / 14 Pin Description Pin Configuration 3 VIN G"
+                  }
+                ]
+              },
+              {
+                "label": "封装 SOT-23-5",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![A-Za-z0-9])SOT[\\s\\-]?23[\\s\\-]?5(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 1,
+                    "text": "rotection • -40°C to 125°C Operating Junction Temperature • SOT23-5/ SOT23-3/DFN4-1×1 Package Applications • Mobile Phones, Tablets • Portable Medical Equipm"
+                  },
+                  {
+                    "page": 1,
+                    "text": "er consumption. The RY6050 series are available in SOT23-3, SOT23-5, DFN4-1×1 package. Typical Application Circuit COUT 1uF~10uF CIN 1uF~10uF IN OUT GND VIN"
+                  }
+                ]
+              }
+            ],
+            "total": 4,
+            "totalChecks": 4,
+            "foundCount": 3,
+            "notFound": [
+              "使能控制(EN/CE)"
+            ],
+            "missingRequired": [],
+            "textLength": 16369,
+            "scanned": false
+          },
+          "pricing": {
+            "unitPrice": 0.2125,
+            "orderQty": 20,
+            "requestedQty": 10,
+            "tierMinQty": 20
+          },
+          "unitPrice": 0.2125,
+          "subtotal": 4.25,
+          "score": 43.55,
+          "reasons": [
+            "关键词命中 ldo、3.3v、500ma、sot-23-5 +12",
+            "偏好 RoHS +3",
+            "数据手册已下载 +2",
+            "数据手册命中 3/4 项 +4.5",
+            "本项总价有优势 +11.6"
+          ],
+          "checks": [
+            {
+              "label": "输出电压 3.3V",
+              "status": "pass",
+              "expected": "3.3V",
+              "actual": "3.3V",
+              "reason": "满足"
+            },
+            {
+              "label": "输出电流 >=500mA",
+              "status": "pass",
+              "expected": ">=500mA",
+              "actual": "500mA",
+              "reason": "满足"
+            },
+            {
+              "label": "输出极性 正极",
+              "status": "pass",
+              "expected": "正极",
+              "actual": "正极",
+              "reason": "满足"
+            },
+            {
+              "label": "封装 ∈ SOT-23-5",
+              "status": "pass",
+              "expected": "SOT-23-5",
+              "actual": "SOT-23-5",
+              "reason": "满足"
+            },
+            {
+              "label": "类目 ∈ 线性稳压器(LDO)",
+              "status": "pass",
+              "expected": "线性稳压器(LDO)",
+              "actual": "线性稳压器(LDO)",
+              "reason": "满足"
+            },
+            {
+              "label": "要求标签 RoHS",
+              "status": "pass",
+              "expected": "RoHS",
+              "actual": "RoHS、扩展库、SMT补贴、嘉立创库存21K+、运费券、私有库、下单最高享折扣、数据手册",
+              "reason": "满足"
+            },
+            {
+              "label": "库存 ≥ 1000",
+              "status": "pass",
+              "expected": 1000,
+              "actual": "21,700",
+              "reason": "满足"
+            },
+            {
+              "label": "单价 ≤ ￥0.5",
+              "status": "pass",
+              "expected": 0.5,
+              "actual": "￥0.2125（20 个档）",
+              "reason": "满足"
+            }
+          ],
+          "verifyError": ""
+        }
+      ],
+      "trace": {
+        "search": [
+          {
+            "page": 1,
+            "url": "https://so.szlcsc.com/global.html?k=%E7%BA%BF%E6%80%A7%E7%A8%B3%E5%8E%8B%E5%99%A8%28LDO%29+LDO+3.3V+500mA+SOT-23-5",
+            "rows": 30,
+            "totalText": "自营结果数1500+",
+            "title": "线性稳压器(LDO) LDO 3.3V 500mA SOT-23-5_线性稳压器(LDO) LDO 3.3V 500mA SOT-23-5采购信息-立创电子元器件商城",
+            "flow": "category-keyword"
+          }
+        ],
+        "rejectedByConstraints": 27,
+        "verify": [
+          {
+            "code": "C7434207",
+            "url": "https://item.szlcsc.com/8445383.html",
+            "status": "verified"
+          },
+          {
+            "code": "C82942",
+            "url": "https://item.szlcsc.com/84106.html",
+            "status": "verified"
+          },
+          {
+            "code": "C22435027",
+            "url": "https://item.szlcsc.com/24061143.html",
+            "status": "verified"
+          }
+        ],
+        "verifyTried": 3,
+        "verifyBudgetExhausted": false
+      }
+    },
+    {
+      "id": "res-10k",
+      "name": "10kΩ ±1% 0603 贴片电阻",
+      "note": "",
+      "qty": 50,
+      "query": "0603 10kΩ ±1%",
+      "category": "贴片电阻",
+      "effectiveQuery": "贴片电阻 0603 10kΩ ±1%",
+      "constraints": [
+        {
+          "kind": "param",
+          "text": "阻值 10kΩ"
+        },
+        {
+          "kind": "param",
+          "text": "精度 ±1%"
+        },
+        {
+          "kind": "package",
+          "text": "封装 ∈ 0603"
+        },
+        {
+          "kind": "category",
+          "text": "类目 ∈ 贴片电阻"
+        },
+        {
+          "kind": "tag",
+          "text": "要求标签 基础库"
+        },
+        {
+          "kind": "stock_min",
+          "text": "库存 ≥ 1000"
+        },
+        {
+          "kind": "max_unit_price",
+          "text": "单价 ≤ ￥0.05"
+        }
+      ],
+      "search": {
+        "flow": "category-keyword",
+        "query": "贴片电阻 0603 10kΩ ±1%",
+        "urls": [
+          "https://so.szlcsc.com/global.html?k=%E8%B4%B4%E7%89%87%E7%94%B5%E9%98%BB+0603+10k%CE%A9+%C2%B11%25"
+        ],
+        "pages": 1,
+        "totalText": "自营结果数1500+",
+        "rowsSeen": 30,
+        "passedConstraints": 1,
+        "rejectedByConstraints": 29
+      },
+      "status": "selected",
+      "selected": {
+        "code": "C25804",
+        "model": "0603WAF1002T5E",
+        "brand": "UNI-ROYAL(厚声)",
+        "packageName": "0603",
+        "category": "贴片电阻",
+        "description": "小尺寸、重量轻。降低组装成本,与贴片机匹配。适用于波峰焊和回流焊",
+        "url": "https://item.szlcsc.com/26547.html",
+        "detailUrl": "https://item.szlcsc.com/26547.html",
+        "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf",
+        "prices": [
+          {
+            "minQty": 100,
+            "price": 0.0101
+          },
+          {
+            "minQty": 1000,
+            "price": 0.0079
+          },
+          {
+            "minQty": 5000,
+            "price": 0.0069,
+            "originalPrice": 34.5
+          },
+          {
+            "minQty": 10000,
+            "price": 0.0063,
+            "originalPrice": 31.5
+          },
+          {
+            "minQty": 50000,
+            "price": 0.0058,
+            "originalPrice": 29
+          }
+        ],
+        "moq": 100,
+        "stock": 2968367,
+        "stockText": "2,968,200",
+        "stockApprox": false,
+        "packText": "5000个/圆盘",
+        "tags": [
+          "爆款",
+          "RoHS",
+          "基础库",
+          "SMT补贴",
+          "嘉立创库存42KK+",
+          "运费券",
+          "私有库",
+          "下单最高享折扣",
+          "数据手册"
+        ],
+        "specs": {
+          "电阻类型": "厚膜电阻",
+          "阻值": "10kΩ",
+          "精度": "±1%",
+          "功率": "100mW",
+          "工作电压": "75V",
+          "温度系数": "±100ppm/℃",
+          "工作温度": "-55℃~+155℃"
+        },
+        "verified": true,
+        "datasheetInfo": {
+          "ok": true,
+          "url": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf",
+          "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C25804_0603WAF1002T5E.pdf",
+          "relativePath": "datasheets/C25804_0603WAF1002T5E.pdf",
+          "bytes": 467557,
+          "cached": true,
+          "totalPages": 9,
+          "checks": [
+            {
+              "label": "阻值 10kΩ",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![\\d.])(?:\\+?10000\\s*(?:Ω|ohms?)|\\+?10000.0\\s*(?:Ω|ohms?)|\\+?10,?000\\s*(?:Ω|ohms?)|\\+?10\\s*k(?:Ω|ohms?)|\\+?10.0\\s*k(?:Ω|ohms?)|\\+?0.01\\s*M(?:Ω|ohms?))(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 2,
+                  "text": "tandard type. 3. Ordering Procedure (Example: 0805 1/8W ±5% 10KΩ T/R-5000) 0 8 0 5 W 8 J 0 1 0 3 T 5 E Product Type: Fill-in 4 digits with the chip resist"
+                }
+              ]
+            },
+            {
+              "label": "精度 ±1%",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![\\d.])(?:±\\s*)?(?:\\+?1\\s*%|\\+?1.0\\s*%)(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 2,
+                  "text": "WA=1/10W W4=1/4W 2.3 7 th code: Tolerance. E.g.: D=±0.5% F=±1% G=±2% J=±5% 2.4 8 th ~11th codes: Resistance Value. 2.4.1 If value belongs to standard va"
+                },
+                {
+                  "page": 2,
+                  "text": "W8=1/8W W4=1/4W W2=1/2W 07=3/4W 1W=1W Tolerance: D=±0.5% F=±1% G=±2% J=±5% Resistance Value: 5%(E-24 series): The 1st digit will be “0”; the 2nd & 3rd d"
+                }
+              ]
+            },
+            {
+              "label": "封装 0603",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![A-Za-z0-9])0603(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 1,
+                  "text": "ct Name Thick Film Chip Resistors Part Name 01005/0201/0402/0603/0805/1206/1210/1812/2010/2512 Series Uniroyal Electronics Global Co., Ltd. 88 Longteng Ro"
+                },
+                {
+                  "page": 2,
+                  "text": "w: 2.1 1 st ~4th codes: Part name. E.g.: 01005, 0201, 0402, 0603, 0805, 1206 ,1210, 2010,1812, 2512. 2.2 5 th ~6th codes: Power rating. E.g.: W=Normal Siz"
+                }
+              ]
+            }
+          ],
+          "total": 3,
+          "totalChecks": 3,
+          "foundCount": 3,
+          "notFound": [],
+          "missingRequired": [],
+          "textLength": 15789,
+          "scanned": false
+        },
+        "pricing": {
+          "unitPrice": 0.0101,
+          "orderQty": 100,
+          "requestedQty": 50,
+          "tierMinQty": 100
+        },
+        "unitPrice": 0.0101,
+        "subtotal": 1.01,
+        "score": 62.5,
+        "reasons": [
+          "关键词命中 0603、10kω、±1% +14",
+          "偏好 基础库 +12",
+          "偏好 RoHS +3",
+          "数据手册已下载 +2",
+          "数据手册命中 3/3 项 +4.5",
+          "本项总价有优势 +15.0"
+        ],
+        "checks": [
+          {
+            "label": "阻值 10kΩ",
+            "status": "pass",
+            "expected": "10kΩ",
+            "actual": "10kΩ",
+            "reason": "满足"
+          },
+          {
+            "label": "精度 ±1%",
+            "status": "pass",
+            "expected": "±1%",
+            "actual": "±1%",
+            "reason": "满足"
+          },
+          {
+            "label": "封装 ∈ 0603",
+            "status": "pass",
+            "expected": "0603",
+            "actual": "0603",
+            "reason": "满足"
+          },
+          {
+            "label": "类目 ∈ 贴片电阻",
+            "status": "pass",
+            "expected": "贴片电阻",
+            "actual": "贴片电阻",
+            "reason": "满足"
+          },
+          {
+            "label": "要求标签 基础库",
+            "status": "pass",
+            "expected": "基础库",
+            "actual": "爆款、RoHS、基础库、SMT补贴、嘉立创库存42KK+、运费券、私有库、下单最高享折扣、数据手册",
+            "reason": "满足"
+          },
+          {
+            "label": "库存 ≥ 1000",
+            "status": "pass",
+            "expected": 1000,
+            "actual": "2,968,200",
+            "reason": "满足"
+          },
+          {
+            "label": "单价 ≤ ￥0.05",
+            "status": "pass",
+            "expected": 0.05,
+            "actual": "￥0.0101（100 个档）",
+            "reason": "满足"
+          }
+        ],
+        "verifyError": ""
+      },
+      "alternatives": [],
+      "trace": {
+        "search": [
+          {
+            "page": 1,
+            "url": "https://so.szlcsc.com/global.html?k=%E8%B4%B4%E7%89%87%E7%94%B5%E9%98%BB+0603+10k%CE%A9+%C2%B11%25",
+            "rows": 30,
+            "totalText": "自营结果数1500+",
+            "title": "贴片电阻 0603 10kΩ ±1%_贴片电阻 0603 10kΩ ±1%采购信息-立创电子元器件商城",
+            "flow": "category-keyword"
+          }
+        ],
+        "rejectedByConstraints": 29,
+        "verify": [
+          {
+            "code": "C25804",
+            "url": "https://item.szlcsc.com/26547.html",
+            "status": "verified"
+          }
+        ],
+        "verifyTried": 1,
+        "verifyBudgetExhausted": false
+      }
+    },
+    {
+      "id": "cap-100n",
+      "name": "100nF 50V X7R 0603 贴片电容",
+      "note": "",
+      "qty": 50,
+      "query": "0603 100nF 50V X7R",
+      "category": "贴片电容(MLCC)",
+      "effectiveQuery": "贴片电容(MLCC) 0603 100nF 50V X7R",
+      "constraints": [
+        {
+          "kind": "param",
+          "text": "容值 100nF"
+        },
+        {
+          "kind": "param",
+          "text": "温度系数 X7R"
+        },
+        {
+          "kind": "package",
+          "text": "封装 ∈ 0603"
+        },
+        {
+          "kind": "category",
+          "text": "类目 ∈ 贴片电容(MLCC)"
+        },
+        {
+          "kind": "stock_min",
+          "text": "库存 ≥ 1000"
+        }
+      ],
+      "search": {
+        "flow": "category-keyword",
+        "query": "贴片电容(MLCC) 0603 100nF 50V X7R",
+        "urls": [
+          "https://so.szlcsc.com/global.html?k=%E8%B4%B4%E7%89%87%E7%94%B5%E5%AE%B9%28MLCC%29+0603+100nF+50V+X7R"
+        ],
+        "pages": 1,
+        "totalText": "自营结果数1500+",
+        "rowsSeen": 30,
+        "passedConstraints": 29,
+        "rejectedByConstraints": 1
+      },
+      "status": "selected",
+      "selected": {
+        "code": "C14663",
+        "model": "CC0603KRX7R9BB104",
+        "brand": "YAGEO(国巨)",
+        "packageName": "0603",
+        "category": "贴片电容(MLCC)",
+        "description": "特性：以卷带形式供应。镍阻挡层端接。符合RoHS标准。符合无卤标准。MSL等级:一级。应用：个人电脑、硬盘、游戏电脑。 DVD、摄像机",
+        "url": "https://item.szlcsc.com/15331.html",
+        "detailUrl": "https://item.szlcsc.com/15331.html",
+        "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20250214/096C4C206003071F5D32E5F0D8E7F8DF.pdf",
+        "prices": [
+          {
+            "minQty": 100,
+            "price": 0.0263
+          },
+          {
+            "minQty": 1000,
+            "price": 0.0202
+          },
+          {
+            "minQty": 4000,
+            "price": 0.0169,
+            "originalPrice": 67.6
+          },
+          {
+            "minQty": 8000,
+            "price": 0.0148,
+            "originalPrice": 59.2
+          },
+          {
+            "minQty": 48000,
+            "price": 0.0131,
+            "originalPrice": 52.4
+          },
+          {
+            "minQty": 100000,
+            "price": 0.0121,
+            "originalPrice": 48.4
+          }
+        ],
+        "moq": 100,
+        "stock": 1971900,
+        "stockText": "1,971,900",
+        "stockApprox": false,
+        "packText": "4000个/圆盘",
+        "tags": [
+          "RoHS",
+          "基础库",
+          "SMT补贴",
+          "嘉立创库存34KK+",
+          "运费券",
+          "私有库",
+          "下单最高享折扣",
+          "数据手册"
+        ],
+        "specs": {
+          "容值": "100nF",
+          "精度": "±10%",
+          "额定电压": "50V",
+          "温度系数": "X7R"
+        },
+        "verified": true,
+        "datasheetInfo": {
+          "ok": true,
+          "url": "https://atta.szlcsc.com/upload/public/pdf/source/20250214/096C4C206003071F5D32E5F0D8E7F8DF.pdf",
+          "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C14663_CC0603KRX7R9BB104.pdf",
+          "relativePath": "datasheets/C14663_CC0603KRX7R9BB104.pdf",
+          "bytes": 1131214,
+          "cached": true,
+          "totalPages": 29,
+          "checks": [
+            {
+              "label": "容值 100nF",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![\\d.])(?:\\+?0.0001\\s*mF|\\+?0.1\\s*uF|\\+?100\\s*nF|\\+?100.0\\s*nF|\\+?100000\\s*pF|\\+?100000.0\\s*pF|\\+?100,?000\\s*pF)(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 4,
+                  "text": "CA CA CA CA 47 nF BA CA CA CA CA CA 68 nF BA CA CA CA CA CA 100 nF BA BA CA CA CA CA CA 150 nF CA CA 220 nF CA CA CA CA 330 nF 470 nF CA CA 680 nF 1 uF CA C"
+                },
+                {
+                  "page": 5,
+                  "text": "DA DA DA DA 47 nF DA DA DA DA DA DA 68 nF DA DA DA DA DA DA 100 nF DA DA DA DA DA DA 150 nF DA DA DA DA DA 220 nF DA DA DA DA DA 330 nF DA DA DA DA 470 nF D"
+                }
+              ]
+            },
+            {
+              "label": "温度系数 X7R",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![A-Za-z0-9])X7R(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 1,
+                  "text": "AYER CAPACITORS General Purpose & High Capacitance Class 2, X7R 6.3 V TO 250 V 100 pF to 47 uF Product Specification - Nov ember 19, 2024 V.26"
+                },
+                {
+                  "page": 2,
+                  "text": "ww.yageo.com Nov. 19, 2024 V.26 General Purpose & High Cap. X7R 6.3 V to 250 V Surface-Mount Ceramic Multilayer Capacitors Product specification SCOPE Th"
+                }
+              ]
+            },
+            {
+              "label": "封装 0603",
+              "source": "constraint",
+              "required": false,
+              "pattern": "(?<![A-Za-z0-9])0603(?![A-Za-z0-9])",
+              "found": true,
+              "snippets": [
+                {
+                  "page": 2,
+                  "text": "XX (1) (2) (3) (4) (5) (1) SIZE - INCH BASED (METRIC) 0201 (0603) 0402 (1005) 0603 (1608) 0805 (2012) 1206 (3216) 1210 (3225) 1812 (4532) 2220 (5750) (2)"
+                },
+                {
+                  "page": 2,
+                  "text": "(5) (1) SIZE - INCH BASED (METRIC) 0201 (0603) 0402 (1005) 0603 (1608) 0805 (2012) 1206 (3216) 1210 (3225) 1812 (4532) 2220 (5750) (2) TOLERANCE J = ± 5%"
+                }
+              ]
+            }
+          ],
+          "total": 3,
+          "totalChecks": 3,
+          "foundCount": 3,
+          "notFound": [],
+          "missingRequired": [],
+          "textLength": 39146,
+          "scanned": false
+        },
+        "pricing": {
+          "unitPrice": 0.0263,
+          "orderQty": 100,
+          "requestedQty": 50,
+          "tierMinQty": 100
+        },
+        "unitPrice": 0.0263,
+        "subtotal": 2.63,
+        "score": 65.08,
+        "reasons": [
+          "关键词命中 0603、100nf、50v、x7r +20",
+          "偏好 基础库 +12",
+          "偏好 RoHS +3",
+          "数据手册已下载 +2",
+          "数据手册命中 3/3 项 +4.5",
+          "本项总价有优势 +11.6"
+        ],
+        "checks": [
+          {
+            "label": "容值 100nF",
+            "status": "pass",
+            "expected": "100nF",
+            "actual": "100nF",
+            "reason": "满足"
+          },
+          {
+            "label": "温度系数 X7R",
+            "status": "pass",
+            "expected": "X7R",
+            "actual": "X7R",
+            "reason": "满足"
+          },
+          {
+            "label": "封装 ∈ 0603",
+            "status": "pass",
+            "expected": "0603",
+            "actual": "0603",
+            "reason": "满足"
+          },
+          {
+            "label": "类目 ∈ 贴片电容(MLCC)",
+            "status": "pass",
+            "expected": "贴片电容(MLCC)",
+            "actual": "贴片电容(MLCC)",
+            "reason": "满足"
+          },
+          {
+            "label": "库存 ≥ 1000",
+            "status": "pass",
+            "expected": 1000,
+            "actual": "1,971,900",
+            "reason": "满足"
+          }
+        ],
+        "verifyError": ""
+      },
+      "alternatives": [
+        {
+          "code": "C3012381",
+          "model": "CSA0603X7R104K500JT",
+          "brand": "HRE(芯声)",
+          "packageName": "0603",
+          "category": "贴片电容(MLCC)",
+          "description": "常规电容按照材质特性可分为温度补偿型(ClassI类)和高介电常数型(ClassII类)两种。温度补偿型:该类材质电容器对温度的稳定性高,在不同的电压、温度下的稳定性最佳,且其损失最少。高介电常数型:此类介质材料的电容器具有较高的介电常数,容量相比温度补偿型电容器高,但其精度和稳定性较差。工业级电容-LevelI是一种使用于工业应用的贴片电容。在一般常规电容性能的基础上,提高了产品的防潮性能和更高的可靠性。工业级-LevelII电容是一种使用于工业应用的贴片电容。在工业级-LevelI性能的基础上,提高了产品的防潮性能和更高的可靠性,接近于车载电容的可靠性标准。",
+          "url": "https://item.szlcsc.com/3517029.html",
+          "detailUrl": "https://item.szlcsc.com/3517029.html",
+          "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20220607/C4C6D1A5A6288D1A6A927211CD87897A.pdf",
+          "prices": [
+            {
+              "minQty": 100,
+              "price": 0.0203
+            },
+            {
+              "minQty": 1000,
+              "price": 0.0155
+            },
+            {
+              "minQty": 4000,
+              "price": 0.0117,
+              "originalPrice": 46.8
+            },
+            {
+              "minQty": 8000,
+              "price": 0.0104,
+              "originalPrice": 41.6
+            },
+            {
+              "minQty": 48000,
+              "price": 0.0093,
+              "originalPrice": 37.2
+            }
+          ],
+          "moq": 100,
+          "stock": 4641750,
+          "stockText": "4,641,700",
+          "stockApprox": false,
+          "packText": "4000个/圆盘",
+          "tags": [
+            "爆款",
+            "RoHS",
+            "扩展库",
+            "SMT补贴",
+            "嘉立创库存4KK+",
+            "私有库",
+            "下单最高享折扣",
+            "数据手册"
+          ],
+          "specs": {
+            "容值": "100nF",
+            "精度": "±10%",
+            "额定电压": "50V",
+            "温度系数": "X7R",
+            "应用等级": "消费级"
+          },
+          "verified": true,
+          "datasheetInfo": {
+            "ok": true,
+            "url": "https://atta.szlcsc.com/upload/public/pdf/source/20220607/C4C6D1A5A6288D1A6A927211CD87897A.pdf",
+            "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C3012381_CSA0603X7R104K500JT.pdf",
+            "relativePath": "datasheets/C3012381_CSA0603X7R104K500JT.pdf",
+            "bytes": 20248664,
+            "cached": true,
+            "totalPages": 107,
+            "checks": [
+              {
+                "label": "容值 100nF",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![\\d.])(?:\\+?0.0001\\s*mF|\\+?0.1\\s*uF|\\+?100\\s*nF|\\+?100.0\\s*nF|\\+?100000\\s*pF|\\+?100000.0\\s*pF|\\+?100,?000\\s*pF)(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 8,
+                    "text": "pF 4.7nF～10nF 1.5nF～10nF 150pF～1.0nF 150pF～10nF 180pF～6.8nF 100nF～470nF 22nF～470nF 820pF～220nF 560pF～100nF 180pF～100nF 10nF～10uF 10nF～2.2uF 10nF～1.0uF 4.7n"
+                  },
+                  {
+                    "page": 8,
+                    "text": "F～10nF 180pF～6.8nF 100nF～470nF 22nF～470nF 820pF～220nF 560pF～100nF 180pF～100nF 10nF～10uF 10nF～2.2uF 10nF～1.0uF 4.7nF～1.0uF 100pF～1.0uF 1.0nF～100nF 100pF～6.8"
+                  }
+                ]
+              },
+              {
+                "label": "温度系数 X7R",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![A-Za-z0-9])X7R(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 8,
+                    "text": "330nF～10uF 220nF～10uF 0.1 1 10 100 1 10 100 1 10 100 普 通 品 X7R 125℃ 0201 01005 0402 0603 0805 1206"
+                  },
+                  {
+                    "page": 9,
+                    "text": "220pF～15nF 220pF～2.2nF 0.1 1 10 100 1 10 100 1 10 100 1210 X7R 125℃ 普 通 品 35 50 100 200 250 500 630 1000 2000 6.3 10 16 25 35 50 100 250 500 630 1000 20"
+                  }
+                ]
+              },
+              {
+                "label": "封装 0603",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![A-Za-z0-9])0603(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 8,
+                    "text": "1 1 10 100 1 10 100 1 10 100 普 通 品 X7R 125℃ 0201 01005 0402 0603 0805 1206"
+                  }
+                ]
+              }
+            ],
+            "total": 3,
+            "totalChecks": 3,
+            "foundCount": 3,
+            "notFound": [],
+            "missingRequired": [],
+            "textLength": 1108,
+            "scanned": false
+          },
+          "pricing": {
+            "unitPrice": 0.0203,
+            "orderQty": 100,
+            "requestedQty": 50,
+            "tierMinQty": 100
+          },
+          "unitPrice": 0.0203,
+          "subtotal": 2.03,
+          "score": 56.5,
+          "reasons": [
+            "关键词命中 0603、100nf、50v、x7r +20",
+            "偏好 RoHS +3",
+            "数据手册已下载 +2",
+            "数据手册命中 3/3 项 +4.5",
+            "本项总价有优势 +15.0"
+          ],
+          "checks": [
+            {
+              "label": "容值 100nF",
+              "status": "pass",
+              "expected": "100nF",
+              "actual": "100nF",
+              "reason": "满足"
+            },
+            {
+              "label": "温度系数 X7R",
+              "status": "pass",
+              "expected": "X7R",
+              "actual": "X7R",
+              "reason": "满足"
+            },
+            {
+              "label": "封装 ∈ 0603",
+              "status": "pass",
+              "expected": "0603",
+              "actual": "0603",
+              "reason": "满足"
+            },
+            {
+              "label": "类目 ∈ 贴片电容(MLCC)",
+              "status": "pass",
+              "expected": "贴片电容(MLCC)",
+              "actual": "贴片电容(MLCC)",
+              "reason": "满足"
+            },
+            {
+              "label": "库存 ≥ 1000",
+              "status": "pass",
+              "expected": 1000,
+              "actual": "4,641,700",
+              "reason": "满足"
+            }
+          ],
+          "verifyError": ""
+        },
+        {
+          "code": "C48579281",
+          "model": "0603X7R104K500NT",
+          "brand": "AIDE(爱迪电容)",
+          "packageName": "0603",
+          "category": "贴片电容(MLCC)",
+          "description": "应用：开关电源。AC DC电源转换器。DC DC电源转换器。网络/通讯接口。LCD模组背光电源供应器。节能灯镇流器",
+          "url": "https://item.szlcsc.com/50843271.html",
+          "detailUrl": "https://item.szlcsc.com/50843271.html",
+          "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20210330/C2691711_5D01E1D4D7BF54205139C8425089DFE9.pdf",
+          "prices": [
+            {
+              "minQty": 100,
+              "price": 0.0245
+            },
+            {
+              "minQty": 1000,
+              "price": 0.0191
+            },
+            {
+              "minQty": 4000,
+              "price": 0.0167,
+              "originalPrice": 66.8
+            },
+            {
+              "minQty": 8000,
+              "price": 0.0149,
+              "originalPrice": 59.6
+            },
+            {
+              "minQty": 48000,
+              "price": 0.0133,
+              "originalPrice": 53.2
+            },
+            {
+              "minQty": 100000,
+              "price": 0.0128,
+              "originalPrice": 51.2
+            }
+          ],
+          "moq": 100,
+          "stock": 4482616,
+          "stockText": "4,482,600",
+          "stockApprox": false,
+          "packText": "4000个/圆盘",
+          "tags": [
+            "爆款",
+            "RoHS",
+            "扩展库",
+            "SMT补贴",
+            "嘉立创库存4KK+",
+            "运费券",
+            "私有库",
+            "下单最高享折扣",
+            "数据手册"
+          ],
+          "specs": {
+            "容值": "100nF",
+            "精度": "±10%",
+            "额定电压": "50V",
+            "温度系数": "X7R"
+          },
+          "verified": true,
+          "datasheetInfo": {
+            "ok": true,
+            "url": "https://atta.szlcsc.com/upload/public/pdf/source/20210330/C2691711_5D01E1D4D7BF54205139C8425089DFE9.pdf",
+            "file": "F:\\projects\\LCSC-找料软件\\results\\STM32-温湿度监测节点示例\\datasheets\\C48579281_0603X7R104K500NT.pdf",
+            "relativePath": "datasheets/C48579281_0603X7R104K500NT.pdf",
+            "bytes": 881127,
+            "cached": true,
+            "totalPages": 13,
+            "checks": [
+              {
+                "label": "容值 100nF",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![\\d.])(?:\\+?0.0001\\s*mF|\\+?0.1\\s*uF|\\+?100\\s*nF|\\+?100.0\\s*nF|\\+?100000\\s*pF|\\+?100000.0\\s*pF|\\+?100,?000\\s*pF)(?![A-Za-z0-9])",
+                "found": false,
+                "snippets": []
+              },
+              {
+                "label": "温度系数 X7R",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![A-Za-z0-9])X7R(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 1,
+                    "text": "第 1 页 共 13 页 0603(X7R)贴片陶瓷电容器规格书 一.应用范围: 本承认规格书适用于高压电子线路中作耦合，滤波，谐振等。如开关电源、AC-DC 电源转换器、DC-DC 电源转换器、网络/通讯接口、LCD 模"
+                  },
+                  {
+                    "page": 1,
+                    "text": "(b) 常 湿 : 60~70%RH (c) 常 压 : 86~106kPa 三. 品名构成说明: 例 : 0603 X7R 102 K 251 N T ① ② ③ ④ ⑤ ⑥ ⑦"
+                  }
+                ]
+              },
+              {
+                "label": "封装 0603",
+                "source": "constraint",
+                "required": false,
+                "pattern": "(?<![A-Za-z0-9])0603(?![A-Za-z0-9])",
+                "found": true,
+                "snippets": [
+                  {
+                    "page": 1,
+                    "text": "第 1 页 共 13 页 0603(X7R)贴片陶瓷电容器规格书 一.应用范围: 本承认规格书适用于高压电子线路中作耦合，滤波，谐振等。如开关电源、AC-DC 电源转换器、DC-DC 电源转换器、网络/通讯接口、L"
+                  },
+                  {
+                    "page": 1,
+                    "text": "25±2℃ (b) 常 湿 : 60~70%RH (c) 常 压 : 86~106kPa 三. 品名构成说明: 例 : 0603 X7R 102 K 251 N T ① ② ③ ④ ⑤ ⑥ ⑦"
+                  }
+                ]
+              }
+            ],
+            "total": 3,
+            "totalChecks": 3,
+            "foundCount": 2,
+            "notFound": [
+              "容值 100nF"
+            ],
+            "missingRequired": [],
+            "textLength": 3039,
+            "scanned": false
+          },
+          "pricing": {
+            "unitPrice": 0.0245,
+            "orderQty": 100,
+            "requestedQty": 50,
+            "tierMinQty": 100
+          },
+          "unitPrice": 0.0245,
+          "subtotal": 2.45,
+          "score": 52.43,
+          "reasons": [
+            "关键词命中 0603、100nf、50v、x7r +20",
+            "偏好 RoHS +3",
+            "数据手册已下载 +2",
+            "数据手册命中 2/3 项 +3.0",
+            "本项总价有优势 +12.4"
+          ],
+          "checks": [
+            {
+              "label": "容值 100nF",
+              "status": "pass",
+              "expected": "100nF",
+              "actual": "100nF",
+              "reason": "满足"
+            },
+            {
+              "label": "温度系数 X7R",
+              "status": "pass",
+              "expected": "X7R",
+              "actual": "X7R",
+              "reason": "满足"
+            },
+            {
+              "label": "封装 ∈ 0603",
+              "status": "pass",
+              "expected": "0603",
+              "actual": "0603",
+              "reason": "满足"
+            },
+            {
+              "label": "类目 ∈ 贴片电容(MLCC)",
+              "status": "pass",
+              "expected": "贴片电容(MLCC)",
+              "actual": "贴片电容(MLCC)",
+              "reason": "满足"
+            },
+            {
+              "label": "库存 ≥ 1000",
+              "status": "pass",
+              "expected": 1000,
+              "actual": "4,482,600",
+              "reason": "满足"
+            }
+          ],
+          "verifyError": ""
+        }
+      ],
+      "trace": {
+        "search": [
+          {
+            "page": 1,
+            "url": "https://so.szlcsc.com/global.html?k=%E8%B4%B4%E7%89%87%E7%94%B5%E5%AE%B9%28MLCC%29+0603+100nF+50V+X7R",
+            "rows": 30,
+            "totalText": "自营结果数1500+",
+            "title": "贴片电容(MLCC) 0603 100nF 50V X7R_贴片电容(MLCC) 0603 100nF 50V X7R采购信息-立创电子元器件商城",
+            "flow": "category-keyword"
+          }
+        ],
+        "rejectedByConstraints": 1,
+        "verify": [
+          {
+            "code": "C14663",
+            "url": "https://item.szlcsc.com/15331.html",
+            "status": "verified"
+          },
+          {
+            "code": "C3012381",
+            "url": "https://item.szlcsc.com/3517029.html",
+            "status": "verified"
+          },
+          {
+            "code": "C48579281",
+            "url": "https://item.szlcsc.com/50843271.html",
+            "status": "verified"
+          }
+        ],
+        "verifyTried": 3,
+        "verifyBudgetExhausted": false
+      }
+    }
+  ],
+  "totals": {
+    "itemCount": 4,
+    "matched": 4,
+    "unmatched": 0,
+    "totalSubtotal": 15.88,
+    "currency": "CNY"
+  }
+}

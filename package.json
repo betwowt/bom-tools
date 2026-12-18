@@ -1,0 +1,22 @@
+{
+  "name": "lcsc-part-finder",
+  "version": "0.1.0",
+  "description": "立创商城找料 Agent：操作用户浏览器搜索、筛选、核验并选出符合项目需求的物料",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "lcsc-finder": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test",
+    "check": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pdf-parse": "^2.4.5",
+    "playwright-core": "^1.66.0"
+  }
+}

@@ -1,0 +1,1822 @@
+{
+  "name": "Xuemeng XM POWER KIT V7.5.05 兼容替代分析",
+  "notes": "由 SCH_V7.5.05_2026-12-17.pdf（5 页）人工识图整理：STM32F407VET6 主控、数控电源（LM5176 升降压 + AGM6014A 功率管 + MX5050T 防倒灌 + INA226/TP181 电流检测）、信号发生器/示波器前端（OPA197/TL082/TLV2374 + CD74HC4051 + HFD4/3-SR 继电器）、万用表（GAQY211G2S/TP181/LMV321/REF3033）、PD 诱骗（CH224A）与多路供电（ETA2821/MT3608B/SE8550/SGM3204）。原理图未标注封装/耐压/颜色的无源件按常规工程值假设（0603 1% 电阻、100nF 50V X7R、10uF 50V 1206 用于电源高压侧、固态电容 50V 用于 47/100uF），装板前请以实际结构/耐压复核。原理图存在多处重叠/重复位号（如 1kΩ 并联网络），数量按可见位号计；R138 0Ω 为 PGND/DGND 单点连接，R78 仅悬空文本未计入。 本版按“原方案基线 + 功能参数检索”重做：电气/电子物料从原型号改为功能关键词+关键参数约束检索（原型号放 reference 作为基线），机械/焊盘绑定件保留原型号检索；数据手册核验前请人工复核引脚/封装/固件兼容性。",
+  "defaults": {
+    "max_results": 2,
+    "verify": true,
+    "max_verify": 2,
+    "pages": 1,
+    "stock_min": 10,
+    "prefer": [
+      "基础库",
+      "RoHS"
+    ],
+    "datasheet": true,
+    "require_datasheet": false,
+    "datasheet_auto_checks": true
+  },
+  "items": [
+    {
+      "id": "mcu",
+      "name": "主控 MCU STM32F407VET6（LQFP-100）",
+      "category": "单片机(MCU/MPU/SOC)",
+      "query": "Cortex-M4 168MHz 512KB",
+      "qty": 1,
+      "package": "LQFP-100",
+      "datasheet_checks": [
+        {
+          "label": "Cortex-M4 内核",
+          "regex": "Cortex-M4|ARM Cortex-M4"
+        },
+        {
+          "label": "168MHz 主频",
+          "regex": "168\\s*MHz"
+        },
+        {
+          "label": "512KB Flash",
+          "regex": "512\\s*Kbytes|512KB"
+        }
+      ],
+      "note": "功能兼容检索：Cortex-M4 / 168MHz / 512KB / LQFP-100；候选需逐一核对引脚与外设（FSMC/LCD、USB、DAC、ADC）及固件兼容性，不能仅凭型号前缀直接替换。 原记录：U57；144MHz/168MHz 主控，LQFP-100 封装；原理图网络含 FSMC/LCD、SPI Flash、IIC、UART、USB、DAC/ADC",
+      "params": {
+        "CPU内核": "Cortex-M4",
+        "CPU最大主频": ">=168MHz",
+        "程序存储容量": ">=512KB"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "STM32F407VET6"
+    },
+    {
+      "id": "flash",
+      "name": "SPI NOR Flash W25Q256JVEIQ（256Mbit）",
+      "category": "NOR FLASH",
+      "query": "SPI NOR FLASH 256Mbit 133MHz",
+      "qty": 1,
+      "package": "WSON-8",
+      "datasheet_checks": [
+        {
+          "label": "256Mbit 容量",
+          "regex": "256\\s*Mbit|256Mb"
+        },
+        {
+          "label": "SPI/QSPI 接口",
+          "regex": "SPI|QSPI"
+        }
+      ],
+      "note": "功能兼容检索：SPI NOR Flash / 256Mbit / 3.3V / WSON-8；原理图注明 Q32/Q64/Q128/Q256 兼容，同封装同指令集可评估直换。 原记录：U3；原理图注明 Q32/Q64/Q128/Q256 兼容，按图中 W25Q256JVEIQ 选型",
+      "params": {
+        "接口类型": "SPI",
+        "存储容量": "256Mbit",
+        "时钟频率(fc)": ">=100MHz",
+        "工作电压": "3.3V"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "W25Q256JVEIQ"
+    },
+    {
+      "id": "temp",
+      "name": "I2C 温度传感器 TMP102AIDRLR",
+      "category": "温度传感器",
+      "query": "I2C 数字温度传感器 12bit",
+      "qty": 1,
+      "package": "SOT-563",
+      "datasheet_checks": [
+        {
+          "label": "I2C/SMBus 接口",
+          "regex": "I2C|SMBus"
+        },
+        {
+          "label": "测温范围覆盖 -40~125℃",
+          "regex": "-40|125"
+        }
+      ],
+      "note": "功能兼容检索：I2C 数字温度传感器 / 12bit / 3.3V / -40~125℃ / SOT-563；原 TMP102AIDRLR 仅作基线。 原记录：U1；电感温度检测（TMP102 + IIC1）",
+      "params": {
+        "接口类型": "I2C",
+        "检测温度": "-40℃~125℃",
+        "工作电压": "3.3V",
+        "温度分辨率": "12bit"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "TMP102AIDRLR"
+    },
+    {
+      "id": "bluetooth",
+      "name": "UART 蓝牙模块 VG6328A",
+      "category": "蓝牙模块",
+      "query": "UART 蓝牙 双模 透传 模块",
+      "qty": 1,
+      "datasheet": false,
+      "note": "功能兼容检索：UART 蓝牙双模模块 / 3.3V / 16x13.6mm；外形与天线净空需结构复核。 原记录：U4；UART3_TX/RX，模块封装 SMD 16x13.6mm",
+      "exclude_keywords": [
+        "Plus",
+        "Pro",
+        "IP-",
+        "-MS"
+      ],
+      "package": "16x13.6",
+      "max_verify": 4,
+      "params": {
+        "接口类型": "UART",
+        "工作电压": "3.3V"
+      },
+      "max_results": 3,
+      "reference": "VG6328A"
+    },
+    {
+      "id": "ldo-3v3",
+      "name": "3.3V LDO LR7533-T（SOT-23-3）",
+      "category": "线性稳压器(LDO)",
+      "query": "3.3V LDO SOT-23 100mA",
+      "qty": 4,
+      "package": "SOT-23-3",
+      "params": {
+        "输出电压": "3.3V",
+        "输出电流": ">=100mA",
+        "输出极性": "正极",
+        "输出类型": "固定",
+        "工作电压": ">=8V"
+      },
+      "datasheet": true,
+      "datasheet_checks": [
+        {
+          "label": "3.3V 固定输出",
+          "regex": "3\\.3\\s*V|3V3"
+        }
+      ],
+      "note": "功能兼容检索：3.3V 固定 LDO / ≥100mA / 输入耐压覆盖 8V（U60）/ SOT-23-3；原 LR7533-T 为基线。 原记录：U5（5V+→3.3V 主控）、U37（DAC 3.3V）、U47（万用表 3.3V）、U60（VCC_8V→3V3A）",
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "LR7533-T"
+    },
+    {
+      "id": "ldo-5v",
+      "name": "5V LDO SE8550X2-HF（SOT-23）",
+      "category": "线性稳压器(LDO)",
+      "query": "5V 固定输出 LDO 200mA",
+      "qty": 2,
+      "package": "SOT-23",
+      "params": {
+        "输出电压": "5V",
+        "输出电流": ">=200mA",
+        "输出极性": "正极",
+        "输出类型": "固定",
+        "工作电压": ">=8V"
+      },
+      "datasheet_checks": [
+        {
+          "label": "5.0V 输出",
+          "regex": "5\\.0\\s*V|5V"
+        }
+      ],
+      "note": "功能兼容检索：5V 固定 LDO / ≥200mA / 输入耐压覆盖 8V / SOT-23 系列；原 SE8550X2-HF 为基线。 原记录：U2（VCC_8V→风扇 5V）、U49（VCC_8V→LDO_5V，再经电荷泵/滤波产生 5V-/5V+）",
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "SE8550X2-HF"
+    },
+    {
+      "id": "buckboost",
+      "name": "升降压控制器 LM5176PWPR（HTSSOP-28）",
+      "category": "DC-DC电源芯片",
+      "query": "升降压 4开关 控制器 外置MOS 55V",
+      "qty": 1,
+      "package": "HTSSOP-28",
+      "datasheet_checks": [
+        {
+          "label": "Buck-Boost 控制器",
+          "regex": "buck-boost|buck boost"
+        },
+        {
+          "label": "外置 4 开关驱动",
+          "regex": "HDRV|LDRV"
+        }
+      ],
+      "note": "功能兼容检索：升降压控制器 / 外置4开关MOS / 输入耐压≥36V / HTSSOP-28；需核对补偿、频率、限流与引脚。 原记录：U14；外置 U10-U13 四颗 AGM6014A、L1 6.8uH、R37/R38 10mΩ 采样",
+      "params": {
+        "功能类型": "升降压型",
+        "工作电压": ">=36V",
+        "开关管(内置/外置)": "外置"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "LM5176PWPR"
+    },
+    {
+      "id": "ideal-diode",
+      "name": "理想二极管控制器 MX5050T（SOT-23-6）",
+      "category": "理想二极管/ORing控制器",
+      "query": "理想二极管 控制器 外置MOS",
+      "qty": 1,
+      "package": "SOT-23-6",
+      "datasheet_checks": [
+        {
+          "label": "理想二极管/ORing 控制器",
+          "regex": "ideal diode|ORing|OR-ing"
+        },
+        {
+          "label": "外置 MOSFET 栅极驱动",
+          "regex": "GATE"
+        }
+      ],
+      "note": "功能兼容检索：理想二极管/ORing 控制器 / 外置MOS / 耐压≥36V / SOT-23-6；需核对使能极性与栅极驱动能力。 原记录：U16；驱动 U15 AGM6014A 实现 VOUT_FINAL 防倒灌",
+      "params": {
+        "输入电压(Vin)": ">=36V",
+        "FET类型": "外置FET"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "MX5050T"
+    },
+    {
+      "id": "pd-sink",
+      "name": "USB PD/快充诱骗芯片 CH224A（ESSOP-10）",
+      "category": "快充协议芯片",
+      "query": "USB PD 受电控制器 诱骗",
+      "qty": 1,
+      "package": "ESSOP-10",
+      "datasheet_checks": [
+        {
+          "label": "USB PD 诱骗",
+          "regex": "USB PD|PD"
+        },
+        {
+          "label": "CFG 电阻配置",
+          "regex": "CFG"
+        }
+      ],
+      "note": "功能兼容检索：USB PD 受电/诱骗控制器 / 支持≥20V / ESSOP-10；CFG 配置与协议版本需逐项核对。 原记录：U27；R64 205kΩ 配置诱骗电压，C71 1uF，接 USBC2 的 CC1/CC2/DP/DM",
+      "params": {
+        "类型": "受电控制器",
+        "工作电压": ">=20V",
+        "输出功率": ">=65W"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "CH224A"
+    },
+    {
+      "id": "power-mos",
+      "name": "60V N 沟道功率 MOSFET AGM6014A（PDFN-8 5x6）",
+      "category": "场效应管(MOSFET)",
+      "query": "N沟道 功率 MOSFET 60V PDFN 5x6",
+      "qty": 8,
+      "package": "PDFN-8(5x6)",
+      "params": {
+        "漏源电压(Vdss)": ">=40V",
+        "连续漏极电流(Id)": ">=30A"
+      },
+      "datasheet_checks": [
+        {
+          "label": "N 沟道",
+          "regex": "N-Channel|N channel|N沟道"
+        },
+        {
+          "label": "60V 耐压",
+          "regex": "60\\s*V"
+        }
+      ],
+      "note": "功能兼容检索：N沟道功率MOS / Vdss≥40V / Id≥30A / PDFN-8(5x6)；需核对 RDS(on)、Qg、阈值与热阻。 原记录：U10-U13（LM5176 四开关）、U15（防倒灌）、U18/U19（双输入 ORing）、U40（黑表笔接地开关）",
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "AGM6014A"
+    },
+    {
+      "id": "pmos",
+      "name": "P 沟道 MOSFET AGM15P13E（SOT-23-3）",
+      "category": "场效应管(MOSFET)",
+      "query": "P沟道 MOSFET 18V SOT-23",
+      "qty": 2,
+      "package": "SOT-23-3",
+      "datasheet_checks": [
+        {
+          "label": "P 沟道",
+          "regex": "P-Channel|P channel|P沟道"
+        }
+      ],
+      "note": "功能兼容检索：P沟道MOS / Vdss≥12V / Id≥2A / SOT-23-3；用于电阻/电容表量程切换，核对 RDS(on) 与栅极驱动电压。 原记录：Q12、Q13；电阻/电容表量程切换开关",
+      "params": {
+        "漏源电压(Vdss)": ">=12V",
+        "连续漏极电流(Id)": ">=2A"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "AGM15P13E"
+    },
+    {
+      "id": "nmos",
+      "name": "N 沟道 MOSFET XR2318（SOT-23）",
+      "category": "场效应管(MOSFET)",
+      "query": "N沟道 MOSFET 40V SOT-23",
+      "qty": 10,
+      "package": "SOT-23",
+      "datasheet_checks": [
+        {
+          "label": "N 沟道",
+          "regex": "N-Channel|N channel|N沟道"
+        }
+      ],
+      "note": "功能兼容检索：N沟道MOS / Vdss≥20V / Id≥2A / SOT-23；用于背光、风扇、蜂鸣器、继电器线圈及光继电器控制。 原记录：Q1（LCD 背光/电源）、Q2（风扇）、Q3（蜂鸣器）、Q4（输出泄放）、Q5/Q6（K1/K2 继电器线圈）、Q7/Q8/Q9（U41-U43 光继电器控制）、Q10（黑表笔接地）",
+      "params": {
+        "漏源电压(Vdss)": ">=20V",
+        "连续漏极电流(Id)": ">=2A"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "XR2318"
+    },
+    {
+      "id": "ssr",
+      "name": "PhotoMOS/固态继电器 GAQY211G2S（SOP-4）",
+      "category": "固态继电器(MOS输出)",
+      "query": "MOS输出 固态继电器 40V SOP-4",
+      "qty": 3,
+      "package": "SOP-4",
+      "datasheet_checks": [
+        {
+          "label": "MOS 输出固态继电器",
+          "regex": "PhotoMOS|MOS|solid.state"
+        }
+      ],
+      "note": "功能兼容检索：MOS输出固态继电器 / 负载≥30V / ≥1A / SOP-4；需核对导通电阻、隔离耐压与输入驱动电流。 原记录：U41/U42/U43；万用表红/黑表笔与电压/电流/电阻档位切换",
+      "params": {
+        "连续负载电流": ">=1A",
+        "负载电压": ">=30V"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "GAQY211G2S"
+    },
+    {
+      "id": "gate-driver",
+      "name": "栅极驱动器 UCC27517DBVR（SOT-23-5）",
+      "category": "栅极驱动芯片",
+      "query": "单通道 低边 栅极驱动 4A",
+      "qty": 1,
+      "package": "SOT-23-5",
+      "datasheet_checks": [
+        {
+          "label": "单通道低侧栅极驱动",
+          "regex": "single.channel|low.side|gate driver"
+        }
+      ],
+      "note": "功能兼容检索：单通道低边栅极驱动 / ≥2A 拉灌 / 5V 供电 / SOT-23-5；UCC27517 原型号为基线，替代需核对输入阈值、传播延迟与使能。 原记录：U39；驱动 U40 AGM6014A，控制 BLACK_PEN 对 PGND 的接地通路",
+      "params": {
+        "驱动配置": "低边",
+        "驱动通道数": "1",
+        "拉电流(IOH)": ">=2A",
+        "灌电流(IOL)": ">=2A",
+        "工作电压": "5V"
+      },
+      "max_results": 4,
+      "max_verify": 5,
+      "reference": "UCC27517DBVR"
+    },
+    {
+      "id": "ina226",
+      "name": "I2C 电流/功率监测 INA226AIDGSR（VSSOP-10）",
+      "category": "电流感应放大器",
+      "query": "I2C 电流 功率监测 36V",
+      "qty": 1,
+      "package": "VSSOP-10",
+      "datasheet_checks": [
+        {
+          "label": "I2C/SMBus 接口",
+          "regex": "I2C|SMBus"
+        },
+        {
+          "label": "电流/功率监测",
+          "regex": "current|power"
+        }
+      ],
+      "note": "功能兼容检索：I2C 电流/功率监测 / 3.3V 供电 / 共模≥30V / VSSOP-10；需核对分流电阻量程、寄存器与报警功能。 原记录：U20；输入侧 R52 5mΩ 采样，IIC1 上报",
+      "params": {
+        "单电源电压": "3.3V",
+        "共模电压": ">=30V"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "INA226AIDGSR"
+    },
+    {
+      "id": "tp181",
+      "name": "电流检测放大器 TP181A1-CR（SC70-6）",
+      "category": "电流感应放大器",
+      "query": "零漂移 电流检测放大器 36V SC70-6",
+      "qty": 2,
+      "package": "SC70-6",
+      "datasheet_checks": [
+        {
+          "label": "电流检测放大器",
+          "regex": "current sense|current-sense|current shunt"
+        }
+      ],
+      "note": "功能兼容检索：单通道零漂移电流检测放大器 / 增益 50V/V / 36V 共模 / SC70-6；U23/U46 量程由增益与分流器决定，增益不可随意改变。 原记录：U23（R55 5mΩ 输出电流检测）、U46（L2 15mΩ 万用表电流档检测）",
+      "params": {
+        "放大器数": "1",
+        "共模电压": ">=30V",
+        "单电源电压": "3.3V",
+        "增益": "50V/V"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "TP181A1-CR"
+    },
+    {
+      "id": "dac",
+      "name": "12 位 I2C DAC MCP4725A0T-E/CH（SOT-23-6）",
+      "category": "数模转换芯片DAC",
+      "query": "12位 I2C DAC 单通道 缓冲输出",
+      "qty": 2,
+      "package": "SOT-23-6",
+      "datasheet_checks": [
+        {
+          "label": "12 位分辨率",
+          "regex": "12-bit|12 bit|12Bit"
+        },
+        {
+          "label": "I2C 接口",
+          "regex": "I2C"
+        }
+      ],
+      "note": "功能兼容检索：12位 I2C DAC / 单通道 / SOT-23-6；需核对地址引脚、上电复位值与输出缓冲。 原记录：U17（DAC 输出电压控制 LM5176 反馈）、U38（信号发生器波形 DAC）",
+      "params": {
+        "分辨率(位)": "12位",
+        "通道数": "1",
+        "接口类型": "I2C"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "MCP4725A0T-E/CH"
+    },
+    {
+      "id": "opa197",
+      "name": "精密运放 OPA197IDBVR（SOT-23-5）",
+      "category": "运算放大器",
+      "query": "36V 精密 低失调 轨到轨 运放",
+      "qty": 2,
+      "package": "SOT-23-5",
+      "datasheet_checks": [
+        {
+          "label": "36V 精密运放",
+          "regex": "36\\s*V"
+        },
+        {
+          "label": "轨到轨输入输出",
+          "regex": "rail.to.rail|RRIO|RRO"
+        }
+      ],
+      "note": "功能兼容检索：单通道36V级精密运放 / 轨到轨 / 失调≤1mV / 供电覆盖±5V（总10V）/ SOT-23-5；HT1188 等5.5V级器件不满足本项供电要求，会被参数约束淘汰。 原记录：U33（程控增益放大器）、U34（信号发生器触发比较器）",
+      "params": {
+        "放大器数": "1",
+        "轨到轨": "轨到轨",
+        "单电源电压": "10V"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "OPA197IDBVR"
+    },
+    {
+      "id": "tlv2374",
+      "name": "四运放 TLV2374IPWR（TSSOP-14）",
+      "category": "运算放大器",
+      "query": "四通道 轨到轨 运放 16V",
+      "qty": 3,
+      "package": "TSSOP-14",
+      "datasheet_checks": [
+        {
+          "label": "轨到轨输入输出",
+          "regex": "rail.to.rail|RRIO"
+        },
+        {
+          "label": "四通道",
+          "regex": "quad|four"
+        }
+      ],
+      "note": "功能兼容检索：四通道轨到轨运放 / 供电覆盖±5V（总10V）/ GBW≥1MHz / TSSOP-14；需核对各通道引脚与摆幅。 原记录：U35（ADC_OSC 缓冲）、U55（信号发生器 DAC 偏置/输出）、U56（万用表缓冲/差分放大；原理图未标 U56 型号，按同型 TLV2374IPWR 处理，需复核）",
+      "params": {
+        "放大器数": "4",
+        "轨到轨": "轨到轨",
+        "单电源电压": "10V",
+        "增益带宽积(GBW)": ">=1MHz"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "TLV2374IPWR"
+    },
+    {
+      "id": "tl082",
+      "name": "双 JFET 运放 TL082CDR（SOIC-8）",
+      "category": "FET输入运放",
+      "query": "JFET 双通道 运放",
+      "qty": 1,
+      "package": "SOIC-8",
+      "datasheet_checks": [
+        {
+          "label": "JFET 输入",
+          "regex": "JFET"
+        },
+        {
+          "label": "双运放",
+          "regex": "dual|two"
+        }
+      ],
+      "note": "功能兼容检索：JFET 输入双运放 / SOIC-8；TL082/TL072 等同系列需核对供电、共模范围与输出摆幅，原型号为基线。 原记录：U61；程控增益衰减后的缓冲与加法器（U61.1/U61.2）",
+      "params": {
+        "放大器数": "双路"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "TL082CDR"
+    },
+    {
+      "id": "lmv321",
+      "name": "单运放 LMV321IDBVR（SOT-23-5）",
+      "category": "运算放大器",
+      "query": "单通道 轨到轨 运放 5V",
+      "qty": 3,
+      "package": "SOT-23-5",
+      "datasheet_checks": [
+        {
+          "label": "单通道运放",
+          "regex": "single|1-channel|one"
+        }
+      ],
+      "note": "功能兼容检索：单通道运放 / 5V供电 / 轨到轨 / GBW≥1MHz / SOT-23-5；替代必须核对 SOT-23-5 引脚定义（IN+/IN-/OUT/电源）。 原记录：U25（输出电压 ADC_OUT_U 缓冲）、U45（电阻/电容档 ADC_R/C 缓冲）、U53（1.65V 偏置缓冲）",
+      "params": {
+        "放大器数": "1",
+        "轨到轨": "轨到轨",
+        "单电源电压": "5V",
+        "增益带宽积(GBW)": ">=1MHz"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "LMV321IDBVR"
+    },
+    {
+      "id": "vref",
+      "name": "3.3V 电压基准 REF3033AIDBZR（SOT-23）",
+      "category": "电压基准芯片",
+      "query": "3.3V 电压基准 串联 0.2%",
+      "qty": 3,
+      "package": "SOT-23",
+      "datasheet_checks": [
+        {
+          "label": "3.3V 基准输出",
+          "regex": "3\\.3\\s*V"
+        }
+      ],
+      "note": "功能兼容检索：3.3V 串联型电压基准 / 精度≤0.5% / 输出≥5mA / SOT-23；需核对最小输入电压、温漂与噪声。 原记录：U44（DMM_VREF）、U51（ADC_REF）、U52（V_OFFSET 1.65V 分压基准）",
+      "params": {
+        "输出电压": "3.3V",
+        "精度": "<=0.5%",
+        "输出电流": ">=5mA",
+        "输出类型": "固定"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "REF3033AIDBZR"
+    },
+    {
+      "id": "mux",
+      "name": "8 通道模拟多路复用器 CD74HC4051PWR（TSSOP-16）",
+      "category": [
+        "信号开关/编解码器/多路复用器",
+        "模拟开关/多路复用器"
+      ],
+      "query": "8通道 模拟多路复用器 3.3V",
+      "qty": 1,
+      "package": "TSSOP-16",
+      "datasheet_checks": [
+        {
+          "label": "8 通道模拟开关",
+          "regex": "8.channel|8-Channel|single 8"
+        }
+      ],
+      "note": "功能兼容检索：单端8选1模拟多路复用器 / 3.3V / TSSOP-16；需核对导通电阻、地址电平与通道顺序。 原记录：U32；程控增益 X1-X128 电阻网络选择",
+      "max_verify": 4,
+      "max_results": 3,
+      "params": {
+        "输入数/输出数": "8/1",
+        "工作电压": "3.3V"
+      },
+      "reference": "CD74HC4051PWR"
+    },
+    {
+      "id": "relay",
+      "name": "信号继电器 HFD4/3-SR（3V 线圈）",
+      "category": "信号继电器",
+      "query": "3V 双刀双掷 信号继电器 8脚",
+      "qty": 2,
+      "stock_min": 10,
+      "datasheet": false,
+      "note": "功能兼容检索：3V 线圈 / 双刀双掷 / 8脚信号继电器；外形 10x6.5mm 与焊盘需核对，触点容量至少覆盖原 1A@30VDC。 原记录：K1（交直流耦合切换）、K2（5 倍衰减/直通切换）；线圈 3V，由 Q5/Q6 驱动",
+      "params": {
+        "线圈电压": "3V",
+        "引脚数": "8"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "HFD4/3-SR"
+    },
+    {
+      "id": "dcdc-eta",
+      "name": "降压 DC-DC ETA2821S2G（SOT23-6）",
+      "category": "DC-DC电源芯片",
+      "query": "降压 DC-DC 4V-38V 1.5A",
+      "qty": 2,
+      "package": [
+        "SOT23-6",
+        "SOT-23-6"
+      ],
+      "datasheet_checks": [
+        {
+          "label": "降压 Buck 拓扑",
+          "regex": "buck|step-down|降压"
+        }
+      ],
+      "note": "原分析名称误写为“升压”；实际 ETA2821S2G 规格为降压型（4~38V 输入 / 1.5A / SOT23-6），U59 由 VBUS 降压到 VCC_4V、U48 由 VCC_8V 降压到 3.3V。按降压功能检索并核对反馈分压。 原记录：U59（VBUS_IN→VCC_4V，R131 32.4k/R129 8.2k）、U48（VCC_8V→VCC_3.3V，R143 93.1k/R142 30k）",
+      "params": {
+        "功能类型": "降压型",
+        "工作电压": ">=30V",
+        "输出电流": ">=1A"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "ETA2821S2G"
+    },
+    {
+      "id": "dcdc-mt3608",
+      "name": "升压 DC-DC MT3608B（SOT-23-6）",
+      "category": "DC-DC电源芯片",
+      "query": "升压 DC-DC 1.2MHz SOT-23-6",
+      "qty": 1,
+      "package": [
+        "SOT-23-6",
+        "SOT23-6"
+      ],
+      "datasheet_checks": [
+        {
+          "label": "升压 Boost 拓扑",
+          "regex": "boost|step-up"
+        },
+        {
+          "label": "1.2MHz 开关频率",
+          "regex": "1\\.2\\s*MHz"
+        }
+      ],
+      "note": "功能兼容检索：升压 DC-DC / 输入2.5~24V / 开关频率1.2MHz / SOT-23-6；需核对反馈基准与限流。 原记录：U54；VCC_4V→VCC_8V（按公式 6.6V），R132 100k/R134 10k",
+      "params": {
+        "功能类型": "升压型",
+        "开关频率": "1.2MHz"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "MT3608B"
+    },
+    {
+      "id": "charge-pump",
+      "name": "负压电荷泵 SGM3204YN6G/TR（SOT-23-6）",
+      "category": "电荷泵",
+      "query": "反相 负压 电荷泵 200mA",
+      "qty": 1,
+      "package": [
+        "SOT-23-6",
+        "SOT23-6"
+      ],
+      "datasheet_checks": [
+        {
+          "label": "反相负压输出",
+          "regex": "inverting|negative|charge pump"
+        }
+      ],
+      "note": "功能兼容检索：反相负压电荷泵 / 5V供电 / 输出≥100mA / SOT-23-6；需核对开关频率、输出纹波与外围电容。 原记录：U50；LDO_5V 反相产生 5V-，供 TL082/TLV2374 双电源",
+      "params": {
+        "功能类型": "反相",
+        "工作电压": "5V",
+        "输出电流(Iout)": ">=100mA"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "SGM3204YN6G/TR"
+    },
+    {
+      "id": "schottky",
+      "name": "40V 肖特基二极管 MS2A40LWS（SOD-323）",
+      "category": "肖特基二极管",
+      "query": "40V 肖特基二极管 SOD-323",
+      "qty": 10,
+      "package": "SOD-323",
+      "datasheet_checks": [
+        {
+          "label": "40V 反向耐压",
+          "regex": "40\\s*V"
+        },
+        {
+          "label": "肖特基二极管",
+          "regex": "Schottky"
+        }
+      ],
+      "note": "功能兼容检索：肖特基二极管 / Vr≥30V / If≥1A / SOD-323；需核对正向压降与浪涌电流。 原记录：D1（USB VBUS 输入）、D2（蜂鸣器续流）、D5（LM5176 输入保护）、D10/D11（ADC 钳位）、D12/D13/D14（3 路升压整流）；D3/D4 画为肖特基符号但原理图未标型号，暂按同型 MS2A40LWS 计入并建议复核",
+      "params": {
+        "直流反向耐压(Vr)": ">=30V",
+        "整流电流": ">=1A"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "MS2A40LWS"
+    },
+    {
+      "id": "esd",
+      "name": "3.3V ESD 保护 ESD5Z3.3T1G-MS（SOD-523）",
+      "category": "静电和浪涌保护(TVS/ESD)",
+      "query": "3.3V ESD 静电保护 单向 SOD-523",
+      "qty": 4,
+      "package": "SOD-523",
+      "datasheet_checks": [
+        {
+          "label": "3.3V 截止电压",
+          "regex": "3\\.3\\s*V"
+        },
+        {
+          "label": "ESD 保护",
+          "regex": "ESD"
+        }
+      ],
+      "note": "功能兼容检索：3.3V 单向 ESD 保护 / SOD-523；需核对钳位电压与结电容（EXTEND 接口）。 原记录：D6-D9；EXTEND_1~4 对外接口 ESD 保护",
+      "params": {
+        "反向工作电压(Vrwm)": "3.3V",
+        "极性": "单向"
+      },
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "ESD5Z3.3T1G-MS"
+    },
+    {
+      "id": "led",
+      "name": "0603 红色 LED（指示灯）",
+      "category": "发光二极管/LED",
+      "query": "0603 红色 LED",
+      "qty": 3,
+      "package": "0603",
+      "datasheet": false,
+      "note": "LED1（PWR）、LED2（SYS）、LED3（故障指示）；原理图未标颜色/亮度，按常见红色 0603 选型，可按面板颜色要求替换"
+    },
+    {
+      "id": "crystal",
+      "name": "8MHz 12pF 无源晶振（SMD3225-4P，替代 2016）",
+      "category": "无源晶振",
+      "query": "8MHz 12pF 无源晶振 贴片",
+      "qty": 1,
+      "package": "3225",
+      "params": {
+        "频率": "8MHz",
+        "负载电容": "12pF"
+      },
+      "datasheet": false,
+      "note": "功能兼容检索：8MHz / 12pF / SMD3225 无源晶振；原理图原要求 2016 封装，若坚持 2016 外形需另核焊盘与负载电容。 原记录：X1；原理图要求 8MHz 2016 12pF 无源晶振，但立创检索未见 8MHz/12pF 的 2016 无源晶振现货，暂选 SMD3225-4P 同参数料，需改焊盘/确认结构；C26/C27 12pF 负载电容",
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "XL2EL89COI-111YLC-8M"
+    },
+    {
+      "id": "encoder",
+      "name": "旋转编码器 SIQ-02FVS3（带按键）",
+      "category": "旋转编码器",
+      "query": "SIQ-02FVS3",
+      "qty": 1,
+      "stock_min": 100,
+      "datasheet": false,
+      "note": "SW1；A/B/C 正交编码 + S 按键，R13/R15 10k 上拉、R14 0Ω"
+    },
+    {
+      "id": "keys",
+      "name": "轻触开关 4 脚贴片 3x4x2mm",
+      "category": "轻触开关",
+      "query": "4脚 贴片 3x4x2",
+      "qty": 6,
+      "datasheet": false,
+      "note": "U6-U9（MODE/UP/DOEN/SET）为 4 脚，SW2（复位）/SW3（BOOT0）符号为 2 脚；原理图未标封装，暂统一按 3x4x2mm 4 脚贴片轻触开关选型，装板前核对焊盘"
+    },
+    {
+      "id": "buzzer",
+      "name": "4kHz 电磁式贴片蜂鸣器（5x5mm）",
+      "category": "蜂鸣器",
+      "query": "4kHz 电磁式 贴片 无源 蜂鸣器 5x5",
+      "qty": 1,
+      "datasheet": false,
+      "note": "功能兼容检索：4kHz / 电磁式 / 无源 / 5x5mm 贴片蜂鸣器；需核对脚距与驱动电流。 原记录：BUZZER1；Q3 XR2318 驱动，D2 MS2A40LWS 续流；封装按 5x5mm 假设，需按结构复核",
+      "params": {
+        "驱动方式": "无源(外部驱动)",
+        "构造类型": "电磁式",
+        "频率": "4kHz",
+        "额定电压": "3V"
+      },
+      "package": "5x5",
+      "max_results": 3,
+      "max_verify": 4,
+      "reference": "FUET-5020"
+    },
+    {
+      "id": "fpc1",
+      "name": "40P 0.5mm FPC 连接器 AFC01-S40FCA-00",
+      "category": "FFC/FPC连接器",
+      "query": "AFC01-S40FCA-00",
+      "qty": 1,
+      "datasheet": false,
+      "note": "FPC1；LCD/屏幕 40P 排线座（原理图注明注意第一脚）"
+    },
+    {
+      "id": "fpc2",
+      "name": "1.25mm 4P 线对板针座 1.25-4PWB",
+      "category": "线对板针座",
+      "query": "1.25-4PWB",
+      "qty": 1,
+      "datasheet": false,
+      "note": "FPC2；SWD 调试/烧录口（VCC/SW_DIO/SW_CLK/GND）"
+    },
+    {
+      "id": "fan-conn",
+      "name": "2.5mm 2P XH 线对板针座 WAFER-XH254Z-2A",
+      "category": "线对板针座",
+      "query": "WAFER-XH254Z-2A",
+      "qty": 1,
+      "datasheet": false,
+      "note": "CN1；风扇接口，Q2 低边 PWM 驱动",
+      "exclude_keywords": [
+        "2AM"
+      ]
+    },
+    {
+      "id": "usbc",
+      "name": "16P USB Type-C 母座 TYPE-C-31-M-12",
+      "category": "USB连接器",
+      "query": "TYPE-C-31-M-12",
+      "qty": 2,
+      "datasheet": false,
+      "note": "USBC1（通信/供电输入，经 D1 到 VBUS_IN/VBUS_USB）、USBC2（PD 诱骗输入）"
+    },
+    {
+      "id": "dc-jack",
+      "name": "DC 电源插座 DC-053D-25A（5.5x2.1）",
+      "category": "DC电源连接器",
+      "query": "DC-053D-25A",
+      "qty": 1,
+      "datasheet": false,
+      "note": "DC1；外部 DC 输入，经 U19 双输入保护"
+    },
+    {
+      "id": "banana-red",
+      "name": "4mm 卧式面板插座/接线柱 红色 24.243.1",
+      "category": "香蕉头/鳄鱼夹",
+      "query": "24.243.1",
+      "qty": 1,
+      "datasheet": false,
+      "note": "U24；RED_PEN 红表笔/输出正端"
+    },
+    {
+      "id": "banana-black",
+      "name": "4mm 卧式面板插座/接线柱 黑色 24.243.2",
+      "category": "香蕉头/鳄鱼夹",
+      "query": "24.243.2",
+      "qty": 1,
+      "datasheet": false,
+      "note": "CN2；BLACK_PEN 黑表笔/输出负端"
+    },
+    {
+      "id": "rf-conn",
+      "name": "MCX 弯头插板同轴连接器 ZC6.95KWE",
+      "category": "RF射频同轴连接器",
+      "query": "ZC6.95KWE",
+      "qty": 1,
+      "datasheet": false,
+      "note": "U36；信号发生器输出/示波器信号输入同轴座（原理图位号标 U36）"
+    },
+    {
+      "id": "ind-6u8",
+      "name": "6.8uH 功率电感（大电流，>=6A）",
+      "category": "功率电感",
+      "query": "6.8uH 10A 贴片 功率电感",
+      "qty": 1,
+      "params": {
+        "电感值": "6.8uH",
+        "额定电流": ">=6A"
+      },
+      "datasheet": false,
+      "note": "L1；LM5176 升降压主电感，功能检索 6.8uH/≥6A 额定电流；按实际输出功率复核饱和电流与温升。 原记录：L1；LM5176 升降压主电感，原理图仅标 6.8uH；按 >=6A 额定电流筛选，建议按实际输出功率复核饱和电流",
+      "reference": "GDSPLS1210MN-6R8M",
+      "max_results": 3,
+      "max_verify": 4
+    },
+    {
+      "id": "ind-4u7",
+      "name": "4.7uH 功率电感（3A）",
+      "category": "功率电感",
+      "query": "4.7uH 3A 贴片 功率电感",
+      "qty": 2,
+      "params": {
+        "电感值": "4.7uH",
+        "额定电流": ">=2.5A"
+      },
+      "datasheet": false,
+      "note": "L3（VCC_4V 滤波）、L10（MT3608B 4.7uH 升压）；功能检索 4.7uH/≥2.5A。 原记录：L3（VCC_4V 滤波）、L10（MT3608B 4.7uH 升压）",
+      "reference": "SWPA5040S4R7NT",
+      "max_results": 3,
+      "max_verify": 4
+    },
+    {
+      "id": "ind-10u",
+      "name": "10uH 功率电感（3A）",
+      "category": "功率电感",
+      "query": "10uH 3A 贴片 功率电感",
+      "qty": 6,
+      "params": {
+        "电感值": "10uH",
+        "额定电流": ">=2A"
+      },
+      "datasheet": false,
+      "note": "L4/L6/L11-L14；功能检索 10uH/≥2A；需按支路实际峰值电流与 DCR 复核。 原记录：L4（U59 4V 升压 10uH）、L6（U48 3.3V 升压 10uH）、L11/L12/L13/L14（5V-/5V+ 滤波 10uH）",
+      "reference": "CKNR6028Z-100MC",
+      "max_results": 3,
+      "max_verify": 4
+    },
+    {
+      "id": "res-1k",
+      "name": "1kΩ ±0.1% 0603 贴片电阻（含 0.1% 精密网络）",
+      "category": "贴片电阻",
+      "query": "0603 1kΩ ±0.1%",
+      "qty": 41,
+      "package": "0603",
+      "params": {
+        "阻值": "1kΩ",
+        "精度": "±0.1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R5/R9/R10/R40/R57/R60/R62/R63/R65/R77/R78/R79/R80/R81/R84/R85/R86/R89/R93-R95/R98-R102/R106/R109/R110/R115/R118-R120/R123-R125/R128/R130/R131/R133/R136/R137/R139/R140/R145/R148/R149/R153/R155/R156/R158/R179 等；原理图多处 1kΩ 并联并标 0.1%，统一按 0.1% 0603 选型，数量按位号计"
+    },
+    {
+      "id": "res-10k",
+      "name": "10kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 10kΩ ±1%",
+      "qty": 28,
+      "package": "0603",
+      "params": {
+        "阻值": "10kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.03,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R1/R6/R7/R8/R13/R15/R25-R28/R30/R31/R41/R47/R50/R66/R82/R83/R87/R91/R97/R103-R105/R107/R113/R114/R134/R135"
+    },
+    {
+      "id": "res-2k",
+      "name": "2kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 2kΩ ±1%",
+      "qty": 12,
+      "package": "0603",
+      "params": {
+        "阻值": "2kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R17-R24/R29/R42/R44/R121"
+    },
+    {
+      "id": "res-0",
+      "name": "0Ω 0603 跳线电阻",
+      "category": "贴片电阻",
+      "query": "0603 0Ω 跳线电阻",
+      "qty": 7,
+      "package": "0603",
+      "params": {
+        "阻值": "0Ω"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R14/R32-R35/R112/R138；R138 为 PGND-DGND 单点连接"
+    },
+    {
+      "id": "res-10",
+      "name": "10Ω ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 10Ω ±1%",
+      "qty": 14,
+      "package": "0603",
+      "params": {
+        "阻值": "10Ω",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R2/R3/R4/R11/R12/R16/R43/R53/R54/R58/R61/R96（SPI/UART/ADC 串联、栅极/采样滤波）"
+    },
+    {
+      "id": "res-100",
+      "name": "100Ω ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 100Ω ±1%",
+      "qty": 3,
+      "package": "0603",
+      "params": {
+        "阻值": "100Ω",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R36/R39（LM5176 电流采样滤波）、R72（增益电阻网络）"
+    },
+    {
+      "id": "res-2k2",
+      "name": "2.2kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 2.2kΩ ±1%",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "阻值": "2.2kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R111/R116（万用表分压网络）"
+    },
+    {
+      "id": "res-3k3",
+      "name": "3.3kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 3.3kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "3.3kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R46（LM5176 反馈）"
+    },
+    {
+      "id": "res-8k2",
+      "name": "8.2kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 8.2kΩ ±1%",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "阻值": "8.2kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R59（输出检测分压）、R129（U59 4V 升压反馈）"
+    },
+    {
+      "id": "res-10k7",
+      "name": "10.7kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 10.7kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "10.7kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R51（LM5176 反馈/补偿）"
+    },
+    {
+      "id": "res-23k2",
+      "name": "23.2kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 23.2kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "23.2kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R49（LM5176 反馈）"
+    },
+    {
+      "id": "res-30k",
+      "name": "30kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 30kΩ ±1%",
+      "qty": 3,
+      "package": "0603",
+      "params": {
+        "阻值": "30kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R88/R92（信号发生器增益/输出）、R142（U48 3.3V 反馈）"
+    },
+    {
+      "id": "res-32k4",
+      "name": "32.4kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 32.4kΩ ±1%",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "阻值": "32.4kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R90（触发比较器反馈）、R131（U59 4V 升压反馈）"
+    },
+    {
+      "id": "res-47k",
+      "name": "47kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 47kΩ ±1%",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "阻值": "47kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R108/R117（万用表电压输入分压）"
+    },
+    {
+      "id": "res-49r9",
+      "name": "49.9Ω ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 49.9Ω ±1%",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "阻值": "49.9Ω",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R73/R74（程控增益电阻网络最低档）"
+    },
+    {
+      "id": "res-91k",
+      "name": "91kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 91kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "91kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R56（输出电压检测分压）"
+    },
+    {
+      "id": "res-93k1",
+      "name": "93.1kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 93.1kΩ ±1%",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "阻值": "93.1kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R45（LM5176 反馈）、R143（U48 3.3V 反馈）"
+    },
+    {
+      "id": "res-100k",
+      "name": "100kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 100kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "100kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R132（MT3608B 反馈）"
+    },
+    {
+      "id": "res-120k",
+      "name": "120kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 120kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "120kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R48（LM5176 反馈/补偿）"
+    },
+    {
+      "id": "res-200",
+      "name": "200Ω ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 200Ω ±1%",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "阻值": "200Ω",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R71（程控增益网络）、R122（电阻/电容档量程）"
+    },
+    {
+      "id": "res-205k",
+      "name": "205kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 205kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "205kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R64；CH224A 诱骗电压配置电阻（对应 20V 档附近，具体档位按芯片表复核）"
+    },
+    {
+      "id": "res-249k",
+      "name": "249kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 249kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "249kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R76；5 倍衰减电阻网络"
+    },
+    {
+      "id": "res-402",
+      "name": "402Ω ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 402Ω ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "402Ω",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R70；程控增益电阻网络"
+    },
+    {
+      "id": "res-806",
+      "name": "806Ω ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 806Ω ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "806Ω",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R69；程控增益电阻网络"
+    },
+    {
+      "id": "res-806k",
+      "name": "806kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 806kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "806kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R75；5 倍衰减电阻网络（原理图注 R上=806K）"
+    },
+    {
+      "id": "res-1m",
+      "name": "1MΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 1MΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "1MΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R139；COM2 输入偏置/泄放"
+    },
+    {
+      "id": "res-1k62",
+      "name": "1.62kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 1.62kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "1.62kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R68；程控增益电阻网络"
+    },
+    {
+      "id": "res-3k24",
+      "name": "3.24kΩ ±1% 0603 贴片电阻",
+      "category": "贴片电阻",
+      "query": "0603 3.24kΩ ±1%",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "阻值": "3.24kΩ",
+        "精度": "±1%"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "prefer_brands": [
+        "UNI-ROYAL(厚声)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "R67；程控增益电阻网络"
+    },
+    {
+      "id": "shunt-10m",
+      "name": "10mΩ ±1% 3W 2512 电流采样电阻",
+      "category": "电流采样电阻/分流器",
+      "query": "2512 10mΩ ±1% 3W",
+      "qty": 2,
+      "package": "2512",
+      "params": {
+        "阻值": "10mΩ",
+        "精度": "±1%",
+        "功率": ">=2W"
+      },
+      "max_unit_price": 1,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R37/R38；LM5176 电流检测",
+      "reference": "RE2512F3R010",
+      "max_results": 3,
+      "max_verify": 4
+    },
+    {
+      "id": "shunt-5m",
+      "name": "5mΩ ±1% 3W 2512 电流采样电阻",
+      "category": "电流采样电阻/分流器",
+      "query": "2512 5mΩ ±1% 3W",
+      "qty": 2,
+      "package": "2512",
+      "params": {
+        "阻值": "5mΩ",
+        "精度": "±1%",
+        "功率": ">=2W"
+      },
+      "max_unit_price": 1,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "R52（INA226 输入电流采样）、R55（TP181 输出电流采样）",
+      "reference": "JER2512F3R005",
+      "max_results": 3,
+      "max_verify": 4
+    },
+    {
+      "id": "shunt-15m",
+      "name": "15mΩ ±1% 3W 2512 电流采样电阻",
+      "category": "电流采样电阻/分流器",
+      "query": "2512 15mΩ ±1% 3W",
+      "qty": 1,
+      "package": "2512",
+      "params": {
+        "阻值": "15mΩ",
+        "精度": "±1%",
+        "功率": ">=2W"
+      },
+      "max_unit_price": 1,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "L2（位号 L，实为电流采样分流器）；TP181 U46 万用表电流档",
+      "reference": "HoJLR2512-3W-15mR-1%",
+      "max_results": 3,
+      "max_verify": 4
+    },
+    {
+      "id": "cap-100n",
+      "name": "100nF 50V X7R 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 100nF 50V X7R",
+      "qty": 46,
+      "package": "0603",
+      "params": {
+        "容值": "100nF",
+        "额定电压": ">=50V",
+        "温度系数": "X7R"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 5000,
+      "prefer_brands": [
+        "SAMSUNG(三星)",
+        "YAGEO(国巨)"
+      ],
+      "datasheet": false,
+      "note": "主控去耦 C13-C19、C21-C24、C28、C2/C9/C11/C12/C105、电源/信号去耦 C34/C37/C39/C47/C59/C62/C64/C65/C68、C73/C74/C77/C78/C82、C87/C88/C93、C108/C115/C116/C118/C119/C121/C124/C125/C128-C131 等"
+    },
+    {
+      "id": "cap-10u-hv",
+      "name": "10uF 50V X5R 1206 贴片电容（高压侧）",
+      "category": "贴片电容(MLCC)",
+      "query": "1206 10uF 50V X5R",
+      "qty": 9,
+      "package": "1206",
+      "params": {
+        "容值": "10uF",
+        "额定电压": ">=50V"
+      },
+      "max_unit_price": 0.8,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C30/C31（LM5176 VIN 输入）、C45/C46/C48/C49/C50（VOUT 输出滤波，最高 36V）、C66/C69（输出检测滤波）；统一按 50V 选型"
+    },
+    {
+      "id": "cap-10u-lv",
+      "name": "10uF 25V X5R 0805 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0805 10uF 25V X5R",
+      "qty": 14,
+      "package": "0805",
+      "params": {
+        "容值": "10uF",
+        "额定电压": ">=16V"
+      },
+      "max_unit_price": 0.3,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C1/C3/C4/C5/C52（3.3V/5V 电源）、C95/C98/C99/C100/C104/C111/C117/C120/C126（page5 3.3V/5V/8V 电源滤波）"
+    },
+    {
+      "id": "cap-1u",
+      "name": "1uF 50V X5R 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 1uF 50V X5R",
+      "qty": 22,
+      "package": "0603",
+      "params": {
+        "容值": "1uF",
+        "额定电压": ">=25V"
+      },
+      "max_unit_price": 0.2,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C20/C25、C32/C33、C40/C41、C42、C63、C71、C83/C84、C86/C89-C92/C94、C109/C110/C112/C113、C123 等（统一按 50V 兼容 36V 输出侧）"
+    },
+    {
+      "id": "cap-2u2",
+      "name": "2.2uF 25V X5R 0805 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0805 2.2uF 25V X5R",
+      "qty": 3,
+      "package": "0805",
+      "params": {
+        "容值": "2.2uF",
+        "额定电压": ">=16V"
+      },
+      "max_unit_price": 0.2,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C6/C7（MCU VCAP，2.2uF）、C102（VCC_4V 滤波）"
+    },
+    {
+      "id": "cap-4u7",
+      "name": "4.7uF 25V X5R 0805 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0805 4.7uF 25V X5R",
+      "qty": 2,
+      "package": "0805",
+      "params": {
+        "容值": "4.7uF",
+        "额定电压": ">=16V"
+      },
+      "max_unit_price": 0.3,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C122（SGM3204 飞跨电容）、C127（电荷泵输入）"
+    },
+    {
+      "id": "cap-22u",
+      "name": "22uF 25V X5R 0805 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0805 22uF 25V X5R",
+      "qty": 4,
+      "package": "0805",
+      "params": {
+        "容值": "22uF",
+        "额定电压": ">=16V"
+      },
+      "max_unit_price": 0.5,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C96/C101/C106/C107；3 路升压输入/输出滤波"
+    },
+    {
+      "id": "cap-47u",
+      "name": "47uF 50V 固态电容 SMD（6.3x7.7）",
+      "category": "固态电容",
+      "query": "47uF 50V 贴片 固态电容",
+      "qty": 2,
+      "package": "SMD,D6.3xL7.7mm",
+      "params": {
+        "容值": "47uF",
+        "额定电压": ">=50V"
+      },
+      "max_unit_price": 2,
+      "stock_min": 500,
+      "datasheet": false,
+      "note": "C35/C36；VOUT 输出电容（最高 36V，选 50V 固态）；原理图建议可用 35V 250uF 但需注意输入/输出上限"
+    },
+    {
+      "id": "cap-100u",
+      "name": "100uF 50V 固态电容 SMD（8x12）",
+      "category": "固态电容",
+      "query": "100uF 50V 贴片 固态电容",
+      "qty": 5,
+      "package": "SMD,D8xL12mm",
+      "params": {
+        "容值": "100uF",
+        "额定电压": ">=35V"
+      },
+      "max_unit_price": 3,
+      "stock_min": 500,
+      "datasheet": false,
+      "note": "C29（LM5176 输入，原理图注最好固态 35V 250uF）、C51/C58/C60/C61（VOUT 输出，最高 36V，统一选 50V 固态）"
+    },
+    {
+      "id": "cap-220n",
+      "name": "220nF 50V X7R 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 220nF 50V X7R",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "容值": "220nF",
+        "额定电压": ">=50V",
+        "温度系数": "X7R"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C43/C44；LM5176 自举电容 220nF"
+    },
+    {
+      "id": "cap-10n",
+      "name": "10nF 50V X7R 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 10nF 50V X7R",
+      "qty": 5,
+      "package": "0603",
+      "params": {
+        "容值": "10nF",
+        "额定电压": ">=50V",
+        "温度系数": "X7R"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C8/C10（编码器滤波）、C72（输入耦合）、C97（U59 BST）、C103（U48 BST）"
+    },
+    {
+      "id": "cap-4n7",
+      "name": "4.7nF 50V X7R 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 4.7nF 50V X7R",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "容值": "4.7nF",
+        "额定电压": ">=50V",
+        "温度系数": "X7R"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C53/C54；LM5176 环路补偿"
+    },
+    {
+      "id": "cap-47n",
+      "name": "47nF 50V X7R 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 47nF 50V X7R",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "容值": "47nF",
+        "额定电压": ">=50V",
+        "温度系数": "X7R"
+      },
+      "max_unit_price": 0.05,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C56；LM5176 软启动/补偿"
+    },
+    {
+      "id": "cap-2n2",
+      "name": "2.2nF 50V C0G/NP0 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 2.2nF 50V C0G",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "容值": "2.2nF",
+        "额定电压": ">=50V",
+        "温度系数": "C0G"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C67/C70；输出电流/电压 ADC 滤波"
+    },
+    {
+      "id": "cap-220p",
+      "name": "220pF 50V C0G/NP0 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 220pF 50V C0G",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "容值": "220pF",
+        "额定电压": ">=50V",
+        "温度系数": "C0G"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C55；LM5176 补偿"
+    },
+    {
+      "id": "cap-100p",
+      "name": "100pF 50V C0G/NP0 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 100pF 50V C0G",
+      "qty": 3,
+      "package": "0603",
+      "params": {
+        "容值": "100pF",
+        "额定电压": ">=50V",
+        "温度系数": "C0G"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C57（LM5176 反馈）、C79/C80（ADC_OSC 滤波）"
+    },
+    {
+      "id": "cap-47p",
+      "name": "47pF 50V C0G/NP0 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 47pF 50V C0G",
+      "qty": 3,
+      "package": "0603",
+      "params": {
+        "容值": "47pF",
+        "额定电压": ">=50V",
+        "温度系数": "C0G"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C38（LM5176 电流采样滤波）、C81/C85（信号发生器比例/反馈）"
+    },
+    {
+      "id": "cap-12p",
+      "name": "12pF 50V C0G/NP0 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 12pF 50V C0G",
+      "qty": 2,
+      "package": "0603",
+      "params": {
+        "容值": "12pF",
+        "额定电压": ">=50V",
+        "温度系数": "C0G"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C26/C27；8MHz 晶振负载电容"
+    },
+    {
+      "id": "cap-8p",
+      "name": "8pF 50V C0G/NP0 0603 贴片电容",
+      "category": "贴片电容(MLCC)",
+      "query": "0603 8pF 50V C0G",
+      "qty": 1,
+      "package": "0603",
+      "params": {
+        "容值": "8pF",
+        "额定电压": ">=50V",
+        "温度系数": "C0G"
+      },
+      "max_unit_price": 0.08,
+      "stock_min": 1000,
+      "datasheet": false,
+      "note": "C76；信号发生器 5 倍衰减网络"
+    },
+    {
+      "id": "cap-trim",
+      "name": "2pF~6pF SMD 可调电容",
+      "category": "可调电容",
+      "query": "贴片 可调电容 2pF~6pF",
+      "qty": 1,
+      "params": {
+        "静电容量": "2pF~6pF"
+      },
+      "max_unit_price": 5,
+      "stock_min": 100,
+      "datasheet": false,
+      "note": "C75；信号发生器 5 倍衰减网络微调电容（原理图 2pF~6pF）"
+    }
+  ]
+}

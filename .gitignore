@@ -1,0 +1,17 @@
+node_modules/
+.lcsc-cache/
+.lcsc-profile/
+.tmp-*/
+probe-*.png
+probe-*.html
+row.html
+results/*/raw-*
+results/**/datasheets/
+.lcsc-tmp/
+apps/desktop/vite.log
+
+apps/desktop/dist/
+apps/desktop/release/
+apps/desktop/.build/
+apps/desktop/backend/
+apps/desktop/src-tauri/target/

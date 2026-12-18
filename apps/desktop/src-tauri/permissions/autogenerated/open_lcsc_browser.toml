@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-lcsc-browser"
+description = "Enables the open_lcsc_browser command without any pre-configured scope."
+commands.allow = ["open_lcsc_browser"]
+
+[[permission]]
+identifier = "deny-open-lcsc-browser"
+description = "Denies the open_lcsc_browser command without any pre-configured scope."
+commands.deny = ["open_lcsc_browser"]
