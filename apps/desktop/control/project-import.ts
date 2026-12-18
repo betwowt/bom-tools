@@ -503,7 +503,7 @@ export function itemsFromProjectJson(value: unknown): { name: string; notes: str
 /* BOM CSV → placeholder items                                         */
 /* ------------------------------------------------------------------ */
 
-function parseCsv(textInput: string): string[][] {
+function parseCsv(textInput: string, delimiter = ","): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -526,7 +526,7 @@ function parseCsv(textInput: string): string[][] {
     }
     if (ch === '"') {
       inQuotes = true;
-    } else if (ch === ",") {
+    } else if (ch === delimiter) {
       row.push(field);
       field = "";
     } else if (ch === "\n") {
@@ -543,29 +543,133 @@ function parseCsv(textInput: string): string[][] {
   return rows;
 }
 
+function detectCsvDelimiter(textInput: string): string {
+  const input = textInput.replace(/^\uFEFF/, "");
+  const candidates = [",", ";", "\t"];
+  const counts = new Map(candidates.map((delimiter) => [delimiter, 0]));
+  let inQuotes = false;
+  let started = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (ch === '"') {
+      if (inQuotes && input[i + 1] === '"') {
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+      started = true;
+      continue;
+    }
+    if (!started) {
+      if (ch === "\r" || ch === "\n") continue;
+      started = true;
+    }
+    if (!inQuotes && (ch === "\r" || ch === "\n")) break;
+    if (inQuotes) continue;
+    const count = counts.get(ch);
+    if (count !== undefined) counts.set(ch, count + 1);
+  }
+  let delimiter = ",";
+  let maxCount = 0;
+  for (const candidate of candidates) {
+    const count = counts.get(candidate) ?? 0;
+    if (count > maxCount) {
+      delimiter = candidate;
+      maxCount = count;
+    }
+  }
+  return delimiter;
+}
+
 const BOM_ALIASES: Record<string, string[]> = {
-  refs: ["references", "reference", "refs", "ref", "designator", "位号", "设计标号", "项id", "项 id"],
-  value: ["value", "comment", "名称", "值", "需求项"],
-  manufacturer: ["manufacturer", "brand", "品牌", "厂商"],
-  mpn: ["mpn", "manufacturer part number", "part number", "型号"],
-  lcsc: ["lcsc", "lcsc part", "lcsc part number", "lcsc编号", "立创编号", "编号"],
-  footprint: ["footprint", "package", "封装"],
-  qty: ["qty", "quantity", "数量", "需求数量", "下单数量"],
-  dnp: ["dnp", "不贴"],
-  description: ["description", "描述", "备注"],
+  refs: [
+    "references",
+    "reference",
+    "designators",
+    "designator",
+    "refs",
+    "ref",
+    "位号",
+    "元件位号",
+    "设计标号",
+    "项id",
+    "项 id",
+  ],
+  value: ["value", "comment", "val", "名称", "元件名称", "值", "需求项"],
+  manufacturer: ["manufacturer", "mfr", "brand", "品牌", "厂商", "厂家", "制造商"],
+  mpn: [
+    "mpn",
+    "manufacturer part number",
+    "manufacturer part",
+    "part number",
+    "part no",
+    "型号",
+    "制造商型号",
+    "物料型号",
+    "原型号",
+  ],
+  // 特定别名排在前面：KiCad 中文 BOM 同时有「编号」（行号）与「供应商编号」时，
+  // 优先匹配「供应商编号」；旧版导出 BOM 只有「编号」时仍可作为 LCSC 编号读取。
+  lcsc: [
+    "lcsc",
+    "lcsc part",
+    "lcsc part number",
+    "lcsc part #",
+    "lcsc part no",
+    "lcsc编号",
+    "立创编号",
+    "立创料号",
+    "立创商城编号",
+    "商品编号",
+    "供应商编号",
+    "供应商料号",
+    "供应商零件编号",
+    "supplier part",
+    "supplier part number",
+    "supplier part no",
+    "supplier no",
+    "supplier code",
+    "编号",
+  ],
+  footprint: ["footprint", "package", "封装", "封装/焊盘", "焊盘"],
+  qty: ["qty", "quantity", "数量", "需求数量", "下单数量", "用量", "每板数量"],
+  dnp: ["dnp", "do not populate", "do not fit", "dnf", "不贴", "不焊接", "不安装"],
+  description: ["description", "desc", "描述", "说明", "备注", "注释"],
 };
 
 function normalizeHeader(value: string): string {
   return value.trim().replace(/^\uFEFF/, "").toLowerCase().replace(/[\s_-]+/g, " ");
 }
 
+function findBomColumn(header: string[], aliases: string[]): number {
+  let found = -1;
+  let bestRank = Number.POSITIVE_INFINITY;
+  header.forEach((cell, index) => {
+    const rank = aliases.indexOf(cell);
+    if (rank >= 0 && rank < bestRank) {
+      found = index;
+      bestRank = rank;
+    }
+  });
+  return found;
+}
+
+function normalizeLcscCode(value: string): string {
+  const trimmed = value.trim();
+  if (/^C[1-9]\d{0,9}$/i.test(trimmed)) return trimmed.toUpperCase();
+  const match = trimmed.match(/(?:^|[^A-Za-z0-9])(C[1-9]\d{0,9})(?![0-9A-Za-z])/i);
+  return match ? match[1].toUpperCase() : "";
+}
+
 export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[] {
-  const rows = parseCsv(csvText.replace(/^\uFEFF/, ""));
+  const normalizedText = csvText.replace(/^\uFEFF/, "");
+  const delimiter = detectCsvDelimiter(normalizedText);
+  const rows = parseCsv(normalizedText, delimiter);
   if (rows.length < 2) throw new Error(`BOM 文件为空：${filename}`);
   const header = rows[0].map(normalizeHeader);
   const column: Record<string, number> = {};
   for (const [logical, aliases] of Object.entries(BOM_ALIASES)) {
-    const index = header.findIndex((cell) => aliases.includes(cell));
+    const index = findBomColumn(header, aliases);
     if (index >= 0) column[logical] = index;
   }
   if (column.refs === undefined && column.mpn === undefined && column.lcsc === undefined && column.value === undefined) {
@@ -584,8 +688,9 @@ export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[]
     const refs = cell(row, "refs") || `#${index + 1}`;
     const value = cell(row, "value");
     const manufacturer = cell(row, "manufacturer");
-    const mpn = cell(row, "mpn");
-    const lcsc = cell(row, "lcsc");
+    const supplierPart = cell(row, "lcsc");
+    const lcsc = normalizeLcscCode(supplierPart);
+    const mpn = cell(row, "mpn") || (supplierPart && !lcsc ? supplierPart : "");
     const footprintRaw = cell(row, "footprint");
     const description = cell(row, "description");
     if (!value && !mpn && !lcsc && !description) return;
@@ -604,6 +709,7 @@ export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[]
       .filter(Boolean).length;
     const qty = qtyText ? positiveInt(qtyText, 1) : Math.max(1, refCount);
     const fnLabel = value || description || mpn || lcsc || refs;
+    const origQuery = value && !mpn && !lcsc ? value : undefined;
     items.push({
       id,
       refs,
@@ -629,6 +735,7 @@ export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[]
           : [],
       origNote: description || undefined,
       origValue: value || undefined,
+      origQuery,
       origSpecs: {
         ...(value ? { Value: value } : {}),
         ...(packageName ? { Footprint: packageName } : {}),
