@@ -15,7 +15,14 @@ import { build } from "esbuild";
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(appDir, "dist");
 const buildDir = path.join(appDir, ".build");
-const releaseDir = path.join(appDir, "release");
+const releaseArg = process.argv.indexOf("--release-id");
+const releaseId = releaseArg >= 0 ? process.argv[releaseArg + 1] : undefined;
+if (releaseArg >= 0 && (!releaseId || !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(releaseId))) {
+  throw Error("--release-id 需要小写英文或数字开头，只可包含小写英文、数字、短横线和下划线");
+}
+const releaseDir = path.join(appDir, "release", releaseId ? "import-matching-" + releaseId :
+  process.argv.includes("--side-by-side") ? "import-matching-v2" : "");
+if (releaseId && fs.existsSync(releaseDir)) throw Error("保留已有版本，请指定新的 --release-id");
 const backendDir = path.join(appDir, "backend");
 const backendExe = path.join(backendDir, "lcsc-review-server.exe");
 const tauriDir = path.join(appDir, "src-tauri");
@@ -91,8 +98,42 @@ function run(command, args, options = {}) {
 
 async function main() {
   const assets = collectDistAssets();
-  fs.rmSync(buildDir, { recursive: true, force: true });
+  // The three generated build files are overwritten below. Preserve other
+  // files in .build, including any previous executable still in use.
   fs.mkdirSync(buildDir, { recursive: true });
+
+  const playwrightDir = path.resolve(appDir, "../../node_modules/playwright-core");
+  const playwrightPackage = fs.readFileSync(path.join(playwrightDir, "package.json"), "utf8");
+  const playwrightBrowsers = fs.readFileSync(path.join(playwrightDir, "browsers.json"), "utf8");
+  const playwrightSeaPlugin = {
+    name: "playwright-sea-runtime",
+    setup(pluginBuild) {
+      // Node SEA's injected script can only require built-in modules, so Playwright's
+      // dynamic requires of package.json / browsers.json must be replaced with bundled JSON.
+      pluginBuild.onLoad({ filter: /playwright-core[\\/]lib[\\/]coreBundle\.js$/ }, (args) => {
+        let source = fs.readFileSync(args.path, "utf8");
+        source = source
+          .replace(
+            'require(import_path8.default.join(packageRoot, "package.json"))',
+            "__LCSC_PW_PACKAGE_JSON",
+          )
+          .replace(
+            'require(import_path19.default.join(linkTarget, "browsers.json"))',
+            "__LCSC_PW_BROWSERS_JSON",
+          )
+          .replace(
+            'require(import_path19.default.join(packageRoot, "browsers.json"))',
+            "__LCSC_PW_BROWSERS_JSON",
+          )
+          .replace(
+            'require(import_path56.default.join(browser.referenceDir, "package.json"))',
+            "__LCSC_PW_PACKAGE_JSON",
+          );
+        source = `const __LCSC_PW_PACKAGE_JSON = (${playwrightPackage});\nconst __LCSC_PW_BROWSERS_JSON = (${playwrightBrowsers});\n${source}`;
+        return { contents: source, loader: "js" };
+      });
+    },
+  };
 
   const embeddedAssetsPlugin = {
     name: "embedded-assets",
@@ -117,7 +158,7 @@ async function main() {
     target: "node22",
     outfile: serverOut,
     logLevel: "warning",
-    plugins: [embeddedAssetsPlugin],
+    plugins: [embeddedAssetsPlugin, playwrightSeaPlugin],
   });
 
   const seaConfigPath = path.join(buildDir, "sea-config.json");
@@ -159,9 +200,15 @@ async function main() {
   // Build the Tauri 2 native WebView2 shell; backend exe is embedded via include_bytes!.
   run("cargo", ["build", "--release"], { cwd: tauriDir });
   if (!fs.existsSync(tauriExe)) throw new Error(`Tauri 输出缺失：${tauriExe}`);
-  fs.mkdirSync(releaseDir, { recursive: true });
-  fs.rmSync(exePath, { force: true });
-  fs.copyFileSync(tauriExe, exePath);
+  if (releaseId) {
+    fs.mkdirSync(path.dirname(releaseDir), { recursive: true });
+    fs.mkdirSync(releaseDir);
+    fs.copyFileSync(tauriExe, exePath, fs.constants.COPYFILE_EXCL);
+  } else {
+    fs.mkdirSync(releaseDir, { recursive: true });
+    fs.rmSync(exePath, { force: true });
+    fs.copyFileSync(tauriExe, exePath);
+  }
   const size = fs.statSync(exePath).size;
   const sha256 = crypto.createHash("sha256").update(fs.readFileSync(exePath)).digest("hex");
   console.log(`built ${exePath}`);

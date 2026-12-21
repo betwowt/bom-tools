@@ -90,6 +90,7 @@ export class LcscSession {
   async searchByCode(code) {
     const upper = cleanText(code).toUpperCase();
     const data = await this.searchPage(searchUrl(upper));
+    if (data.captcha) throw new Error('立创商城要求安全验证，请在浏览器中完成验证后继续');
     return data.rows.find((row) => row.code === upper) || null;
   }
 

@@ -1,6 +1,6 @@
 // 自带浏览器引擎：Playwright 驱动本机 Edge/Chrome（持久化 profile，可保留登录态）。
-// 注意：立创商城的 static CDN 会对 headless 浏览器返回 HTTP 567，导致页面无样式/脚本，
-// 所以默认必须有头（headed）启动；--headless 仅供调试。
+// 默认有头以便用户完成登录/验证码；--silent / --headless 使用无头模式后台查价。
+// 若立创要求滑块/登录，静默模式下会失败，应改用可见模式或先在登录窗口登录。
 
 import { chromium } from 'playwright-core';
 import { extractSearchPage, extractDetailPage, extractCatalogPage } from '../lcsc/extract.js';

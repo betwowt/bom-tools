@@ -45,6 +45,7 @@ export default function ProjectModal({
   toast,
 }: ProjectModalProps) {
   const [tab, setTab] = useState<"file" | "new">("file");
+  const [pdfChipPackage, setPdfChipPackage] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [pathInput, setPathInput] = useState(project.source === "imported" && project.root ? project.root : "");
   const [projectName, setProjectName] = useState("");
@@ -71,7 +72,7 @@ export default function ProjectModal({
       return;
     }
     if (!selectedFile) {
-      setError("请先选择原理图 PDF、BOM CSV 或项目文件。");
+      setError("请先选择原理图 PDF、BOM CSV/TSV 或项目文件。");
       return;
     }
     if (selectedFile.size > 16 * 1024 * 1024) {
@@ -87,6 +88,7 @@ export default function ProjectModal({
         name: projectName.trim() || undefined,
         version: version.trim() || undefined,
         boardQty: clampBoardQty(qty),
+        pdfChipPackage: pdfChipPackage || undefined,
       });
       onApply(result.state);
       onClose();
@@ -115,6 +117,7 @@ export default function ProjectModal({
         name: projectName.trim() || undefined,
         version: version.trim() || undefined,
         boardQty: clampBoardQty(qty),
+        pdfChipPackage: pdfChipPackage || undefined,
       });
       onApply(result.state);
       onClose();
@@ -231,12 +234,12 @@ export default function ProjectModal({
               </div>
               <div className="import-card-main">
                 <strong>选一个文件，自动创建项目并解析物料</strong>
-                <p>支持原理图 PDF、BOM CSV、KiCad 工程文件、project.json 或 result.json。无需先新建项目。</p>
+                <p>支持原理图 PDF、BOM CSV/TSV、KiCad 工程文件、project.json 或 result.json。无需先新建项目。</p>
                 <div className="import-card-row">
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".pdf,.csv,.json,.kicad_sch,.kicad_pro"
+                    accept=".pdf,.csv,.tsv,.json,.kicad_sch,.kicad_pro"
                     style={{ display: "none" }}
                     onChange={(event) => {
                       setSelectedFile(event.target.files?.[0] ?? null);
@@ -273,6 +276,19 @@ export default function ProjectModal({
                 </div>
               </div>
             </div>
+
+            {(/\.pdf$/i.test(selectedFile?.name ?? "") || /\.pdf$/i.test(pathInput.trim())) && (
+              <label className="field">
+                <span>PDF 未标注封装时，按以下规格估算普通贴片阻容</span>
+                <select className="input" value={pdfChipPackage} disabled={busyAny}
+                  onChange={event => setPdfChipPackage(event.target.value)}>
+                  <option value="">自动估算（需核对）</option>
+                  {["0201", "0402", "0603", "0805", "1206"].map(pkg =>
+                    <option key={pkg} value={pkg}>{pkg}</option>
+                  )}
+                </select>
+              </label>
+            )}
 
             <details className="modal-details">
               <summary>更多选项（项目名 / 版本 / 板数，可选）</summary>
@@ -327,7 +343,7 @@ export default function ProjectModal({
                 </button>
               </div>
               <small className="muted">
-                可填项目文件夹，或直接填原理图 PDF / BOM CSV / KiCad / result.json 的完整路径。
+                可填项目文件夹，或直接填原理图 PDF / BOM CSV/TSV / KiCad / result.json 的完整路径。
               </small>
             </details>
 

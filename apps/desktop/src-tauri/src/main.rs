@@ -107,6 +107,7 @@ fn start_backend() -> Result<(Child, String), String> {
         .arg("--port")
         .arg("0")
         .env("LCSC_PORT_FILE", &port_file)
+        .env("LCSC_EMBEDDED_CLI", "1")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());

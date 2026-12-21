@@ -1,7 +1,8 @@
 node_modules/
 .lcsc-cache/
 .lcsc-profile/
-.tmp-*/
+.tmp-*
+debug.log
 probe-*.png
 probe-*.html
 row.html
@@ -15,3 +16,7 @@ apps/desktop/release/
 apps/desktop/.build/
 apps/desktop/backend/
 apps/desktop/src-tauri/target/
+
+# Downloaded third-party designs and per-reference evaluation reports
+eval/data/
+eval/results/

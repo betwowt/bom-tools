@@ -53,9 +53,9 @@ node tools/agent-ctl.mjs import result.json
   流程：Vite 生产构建 → esbuild 打包 `server/main.ts` + `control/control-server.ts` → Node SEA + postject 生成 `backend/lcsc-review-server.exe` → `cargo build --release` 构建 `src-tauri`（`include_bytes!` 内嵌后端，`tauri.conf.json` 配置无边框窗口与图标）→ 复制为 `release/BOM tools.exe`。实现见 `apps/desktop/scripts/build-exe.mjs`。
 - **运行要求**：Windows 10/11 x64 + Microsoft WebView2 Runtime（Win11/较新 Win10 随 Edge 自带）。exe 未做代码签名，首次运行可能被 SmartScreen 提示，选择「更多信息 → 仍要运行」即可；如需分发建议自行签名。
 - **运行环境与登录检测**：设置页顶部「运行环境与立创登录」会检测 Node.js ≥ 22、查价 CLI（`src/cli.js`）、CLI 依赖模块（`playwright-core` / `pdf-parse`）、本机 Edge/Chrome 与立创登录态（无头读取 `.lcsc-profile` 的登录 cookie，不弹窗）；任一未就绪时，其他页面顶部显示提示条并可跳到设置。登录检测不会绕过登录/验证码，登录窗口由用户在可见 Edge/Chrome 中完成。
-  - **自动安装**：缺 Node 时可一键下载官方 Windows x64 zip（校验 SHA256）并解压到 `%LOCALAPPDATA%\LCSC-ReviewDesk\runtime\node`，后端 CLI 子进程会自动优先使用它；缺 CLI 依赖模块时可一键在仓库目录执行 `npm install --omit=dev`；缺 Edge/Chrome 时尝试用 winget 安装或给出手动下载页。
-  - **登录窗口**：检测到未登录时可点「打开登录窗口」，用仓库 `.lcsc-profile` 打开可见立创首页；登录后关闭窗口，设置页约每 3.5 秒自动重新检测（也可手动「重新检测」）。登录态供实时查价与自动找料复用。
-  - **边界**：只复制单个 exe 到其他目录时导入/查看仍可用，但实时查价/自动找料需要仓库 `src/cli.js`、`node_modules` 与缓存/登录 profile；检测会把缺失的 CLI 模块标红提示（不能凭空从单 exe 下载仓库业务代码），分发前应携带完整目录或把 CLI/浏览器依赖一起打包。
+  - **内置 CLI**：打包版把 Node 22 运行时、查价 CLI（`src/cli.js`、`src/agent`、`src/lcsc`、`src/browser`）、`playwright-core` 与 `pdf-parse` 一起打进后端的 Node SEA 可执行文件，通过 `--lcsc-cli` 内部模式执行；单 exe 复制到其他目录后实时查价/自动找料/登录检测不再依赖外部仓库或单独安装 Node。缓存和浏览器 profile 放在 `%LOCALAPPDATA%\LCSC-ReviewDesk\`（仓库内运行时仍复用仓库目录）。
+  - **外部开发模式**：未设置 `LCSC_EMBEDDED_CLI=1` 时仍使用仓库 `src/cli.js` + 外部 Node；缺 Node 时可一键下载官方 Windows x64 zip（校验 SHA256）并解压到 `%LOCALAPPDATA%\LCSC-ReviewDesk\runtime\node`，缺 CLI 依赖模块时可在仓库目录执行 `npm install --omit=dev`；缺 Edge/Chrome 时尝试用 winget 安装或给出手动下载页。
+  - **登录窗口**：检测到未登录时可点「打开登录窗口」，用查价 profile 打开可见立创首页；登录后关闭窗口，设置页约每 3.5 秒自动重新检测（也可手动「重新检测」）。登录态供实时查价与自动找料复用；单 exe 分发时仍需本机 Edge/Chrome，并在首次使用前登录一次。
 
 实机验证（Edge）：
 - `--server-only --port 5190`：内嵌资源加载、注入的 UI token 可提交人工决策、Agent CLI 通过 `port.txt` 自动发现端口；新项目流程（新建空白项目、打开示例项目目录并自动关联 `result.json`、界面导入弹窗、Agent 导入 CLI 结果与版本历史）全部通过；
@@ -127,13 +127,13 @@ projects/example-stm32-monitor/.lcsc-tmp/
 | 引擎 | 说明 |
 |---|---|
 | `auto`（默认） | `bsk browsers` 有已连接浏览器 → 用 bsk（用户已登录的 Chromium）；否则启动本机 Edge/Chrome |
-| `edge` | Playwright 启动有头 Edge/Chrome，持久化 profile 目录 `.lcsc-profile`；窗口可手动登录一次 |
+| `edge` | Playwright 启动有头 Edge/Chrome，持久化 profile 目录 `.lcsc-profile`；窗口可手动登录一次；加 `--silent`（或 `--headless`）改用无头浏览器静默查价 |
 | `bsk` | 通过 `bsk` CLI 驱动已登录 Chromium；需要本机 `bsk` daemon + 浏览器扩展已连接 + 已安装 `.agents/skills/browser-skill` |
 
 注意事项（均来自实机观察）：
 
-- 立创 `static.szlcsc.com` 对 **headless** 浏览器返回 HTTP 567，导致样式/脚本不加载，所以 edge 引擎默认必须有头；`--headless` 仅供调试。
-- 部分页面（如按 `C编号` 搜索、访问次数过多后）会跳转 `passport.jlc.com` 登录页。edge 引擎会识别并给出 `login_required` 提示；在打开的浏览器窗口登录一次即可（profile 会保留 cookie），或改用 `--engine bsk`。`find` 会继续处理其它需求项，不会整体崩掉。
+- 桌面版每次点「立创查价 / 重新查价」会先弹出查价确认窗：可选择本次用**静默模式**（无头、不弹窗外，默认跟随设置）或**可见浏览器**（弹窗，可手动登录/处理滑块），并自动检查当前运行环境、浏览器与立创登录状态；未检测到立创登录态或未找到浏览器时禁用开始查价（立创未登录不返回价格），登录窗口打开期间也会禁用并在关闭后自动复查。首次登录或遇到滑块验证时，在设置页或查价弹窗点「打开登录窗口」（可见窗口）完成，或改选可见浏览器后重试。CLI 默认仍为可见窗口，便于登录和调试。
+- 部分页面（如按 `C编号` 搜索、访问次数过多后）会跳转 `passport.jlc.com` 登录页。edge 引擎会识别并给出 `login_required` 提示；在登录窗口登录一次即可（profile 会保留 cookie），或改用 `--engine bsk`。`find` 会继续处理其它需求项，不会整体崩掉。
 - 分类页 `list.szlcsc.com/catalog/<id>.html` 在自动化环境中可能触发腾讯滑块验证；检测到后自动回退到 `so.szlcsc.com` 上的「分类名 + 关键词」搜索 + 本地类目约束。
 - bsk 引擎按 browser-skill 文档实现（`bsk open` → `bsk evaluate --unverified` 只读抽取 → `bsk close`）。**本机当前没有已连接的 bsk 浏览器扩展**，因此 bsk 路径未做实机联调；`auto` 会自动回退到 edge。需要交互式查证/登录时，可按 `.agents/skills/browser-skill/SKILL.md` 使用 `bsk open/read/extract/request-help`。
 
@@ -235,7 +235,7 @@ projects/example-stm32-monitor/.lcsc-tmp/
 ```bash
 node src/cli.js find <project.json> [--out dir] [--items id1,id2] [--limit n]
                                    [--engine auto|edge|bsk] [--no-verify] [--no-datasheet]
-                                   [--no-cache] [--headless] [--profile dir]
+                                   [--no-cache] [--silent|--headless] [--profile dir]
                                    [--kicad <KiCad工程目录>] [--bridge <bridge仓库目录>] [--json]
 node src/cli.js search <query> [--page n] [--limit n] [--json] [--engine …]
 node src/cli.js detail <C编号|商品URL> [--pdf <目录>] [--json]
@@ -260,13 +260,82 @@ node --input-type=module -e "import { importPartsToKicad } from './src/kicad.js'
 # ✓ C25804 已导入 KiCad（生成 LCSC/LCSC.kicad_sym、LCSC.pretty、LCSC.3dshapes 与 sym-lib-table/fp-lib-table）
 ```
 
+## 开源项目评测与匹配优化
+
+使用 DeepSeek 持续优化时，先复制[每轮任务指令](eval/DEEPSEEK.md)，再查看[迭代记录](eval/iterations.md)。运行 `node eval/cycle.mjs --help` 查看建立基线、比较候选、下载去重项目、新样本验证及商城回放命令。
+
+### 第二轮匹配优化
+
+在固定缓存上复测 50 个项目，PDF 查料精确率从 61.97% 升至 72.95%，召回率从 45.43% 升至 53.67%。另对缺料做登录后的真实商城抽查，加入抽查记录后，原始 BOM 召回率达到 69.05%，PDF 查料精确率达到 73.33%。这些结果含基本参数核对和估价，不能视为下单兼容性验证。
+
+新版支持结合原理图信号及同类器件推断封装、未命中时二次搜索，并可在物料详情点击「AI 核对」检查型号与参数。详见[第二轮结果、限制和复跑步骤](eval/README.md)。
+
+### 第一轮同板 PDF 与原生 BOM 配对评测
+
+本轮新下载 89 个公开项目，导出后筛出 59 个单板且有原生 BOM 的项目。前 50 个用于排查和优化，另 9 个单列复测。评测调用桌面端导入与查料代码，前后使用相同的 3,368 份商品缓存。详见[评测方法、结果和复跑步骤](eval/README.md)。
+
+| 主测任务 | 精确率（前 → 后） | 召回率（前 → 后） | F1（前 → 后） |
+|---|---:|---:|---:|
+| 原始 BOM 查料 | 96.07% → 100.00% | 58.23% → 57.58% | 72.51 → 73.08 |
+| BOM 隐去供应商编号和厂商型号 | 77.52% → 97.78% | 56.93% → 62.07% | 65.65 → 75.94 |
+| PDF 查料 | 45.68% → 61.97% | 32.71% → 45.43% | 38.12 → 52.43 |
+
+精确率只覆盖返回且可评的结果。原始 BOM 仍有 784 行未返回候选，另 9 个项目的原始 BOM 查料 F1 从 63.61 降到 59.26。优先导入带立创编号、厂商型号和封装的 BOM。只有 PDF 时，若知道常用贴片阻容封装，可在导入框中指定。标为估算或型号冲突的候选需要复核。
+
+### 早期评测记录（旧口径）
+
+下方是此前的离线评测与优化记录，数据和评分方法均与本轮不同。
+
+- `tools/oshwhub-download.mjs`：从立创开源硬件平台（oshwhub.com）下载公开项目元数据与 BOM（`--count 50 --out eval/data/oshwhub`，可选 `--attachments` 下载附件）。
+- `tools/oshwhub-eda-export.mjs`：调用本机嘉立创EDA专业版 CLI（`lceda-pro`）在隐藏会话中导出原理图 PDF 与立创EDA专业版 BOM TSV（`--data eval/data/oshwhub`）。
+- 评测数据位于 `eval/data/oshwhub` 与 `eval/data/oshwhub-single`：85 个含有效 BOM，47 个可做单板 PDF 核对。
+- `eval/run.mjs` / `eval/harness.ts`：评测模型与打分脚本。
+
+```bash
+# 离线评测（默认只用 .lcsc-cache 本地缓存，不弹浏览器、不发起实时查询）
+node eval/run.mjs --data eval/data/oshwhub,eval/data/oshwhub-single --suites bom,pdf --out eval/results/report.json
+
+# 实时回退评测（需要可用的立创登录态/浏览器；缓存缺失时调用 CLI 实时搜索）
+node eval/run.mjs --data eval/data/oshwhub,eval/data/oshwhub-single --suites bom,pdf --live
+```
+
+评测分组：
+- `bom-raw`：原始 BOM；`bom-no-supplier`：去掉 `Supplier Part`(LCSC编号)；`bom-no-codes`：同时去掉 `Supplier Part` 与 `Manufacturer Part`。统计字段准确率、主动查价命中率、命中的语义正确率（等价被动件允许不同 LCSC 编号；IC/二极管要求型号一致）。
+- `pdf-parse`：MPN 抽取召回率/精确率、数量偏差、阻容感位号与值提取、查价语义匹配（品类+封装+参数）与封装匹配率。
+- 测试点、螺丝、安装孔、二维码、NC/空贴等非采购行导入为分类「非采购件」，保留展示但不强行匹配，也不计入主动查价分母。
+
+早期版本的主要修复如下。
+- **BOM 列选择**：立创EDA专业版同时导出 `Comment` 与 `Value` 时优先取 `Value`，为空时按行回退 `Comment`（修复 `Comment=CAPACITOR`、`Value=10pF/50V(5%)` 这类错列）；被动件查询值会去掉耐压/精度后缀并规范化 `4R7/2n2` 等写法。
+- **PDF MPN 噪声过滤**：过滤 BGA 球号、引脚功能名、封装码（`R0201/C0603`）、测试点/器件前缀冲突（`S8050`、`TP4056`）、电压编码（`BZT52C3V3`）与密集球栅族；同时放行 `0402WGF...` 封装前缀料号、`Rclamp0524p`/`gw2a-...` 混合大小写、逗号/`#` 订货号。
+- **PDF 阻容值配对**：同行表格优先、压住注释行误配（`Diff 100Ω ±10%`、`GPIO3_D4_d 1R2`）、按「值在位号下方」修正高密度电容阵列；位号误识别封装列（`R0201`）已排除。早期版本在 PDF 无封装信息时按数据分布取 0402（≤1uF/电阻）与 0603（>1uF），导入提示仍要求核对封装。
+- **查价策略**：从上下文查询中提取型号 token，优先精确型号匹配/缓存命中，要求型号 token 与结果型号一致（避免只因 `SOT-23` 命中就选中 `AO3400A`）；实时搜索一次取满首页 30 条，避免只看到前 8 条而漏掉目标封装/参数；缓存索引预计算检索串并缓存查询结果，重复查价显著加速。
+
+评测结果对比（`eval/results/baseline-v1.json` → `eval/results/after-v8.json`；离线缓存）：
+
+| 项目 | 指标 | 优化前 | 优化后 |
+|---|---|---|---|
+| BOM 原始 | 主动查价语义正确率 | 32.2% | 79.1% |
+| BOM 无供应商编号 | 主动查价语义正确率 | 18.1% | 90.9% |
+| BOM 无编号无型号 | 主动查价语义正确率 | 11.7% | 88.5% |
+| PDF | MPN 精确率 | 18.5% | 89.7% |
+| PDF | MPN 召回率 | 79.1% | 81.6% |
+| PDF | MPN 查价语义成功 | 1.9% | 81.7% |
+| PDF | 被动件提取精确率 | 94.4% | 97.8% |
+| PDF | 被动件提取召回率 | 86.2% | 90.1% |
+| PDF | 被动件匹配语义成功率 | 58.6% | 99.4% |
+| PDF | 被动件匹配封装+语义成功率 | 20.9% | 68.8% |
+
+说明：BOM 指标提升同时包含「非采购件不再强行匹配」的分母变化；PDF 被动件最终封装命中率受原理图无封装信息、只能单值猜测 0402/0603 的上限约束（语义命中率已到 99.4%）；离线查价命中率依赖 `.lcsc-cache` 缓存覆盖（缓存不入库，6 小时 TTL），实时评测需当前立创登录态。
+
 ## 测试
 
 ```bash
-node --test
+npm install
+npm --prefix apps/desktop install
+npm test
 ```
 
-29 个单元测试覆盖：库存/价格解析与起订量、约束表达式与单位换算、评估/评分/排序、分类匹配、数据手册正则与命中/必检/扫描件判定、找料流程（mock 会话：分类页/回退/详情淘汰/未匹配/登录隔离）、报告与 BOM 输出。
+44 个测试覆盖 BOM 字段和编码、PDF 位号配对、有无书签、封装与型号冲突、离线查料，以及库存/价格解析与起订量、约束表达式与单位换算、评估/评分/排序、分类匹配、数据手册正则与命中/必检/扫描件判定、找料流程（mock 会话：分类页/回退/详情淘汰/未匹配/登录隔离）、报告与 BOM 输出。
 
 ## 目录结构
 
@@ -275,7 +344,7 @@ src/
   cli.js                 命令行入口
   agent/finder.js        找料 Agent：入口选择 → 初筛 → 详情核验 → 数据手册核验 → 排序 → trace
   browser/
-    edge-engine.js       Playwright 本机 Edge/Chrome（有头 + 持久化 profile）
+    edge-engine.js       Playwright 本机 Edge/Chrome（可见/静默无头 + 持久化 profile）
     bsk-engine.js        bsk CLI 引擎（用户已登录 Chromium）
     index.js             auto/edge/bsk 选择
   lcsc/

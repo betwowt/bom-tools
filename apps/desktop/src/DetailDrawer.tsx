@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { postMaterialAnalysis, type MaterialAnalysis } from "./api";
 import AdjustPanel from "./AdjustPanel";
 import { Icon } from "./icons";
 import { DECISION_LABEL, ORIGIN_LABEL, LEVEL_LABEL } from "./data";
@@ -19,48 +20,49 @@ import {
   unitPrice,
 } from "./utils";
 
-function AskBlock({ item, cand }: { item: ReviewItem; cand: Candidate }) {
+function AskBlock({ item, onSearch }: {
+  item: ReviewItem;
+  onSearch: (itemId: string, query?: string) => void | Promise<void>;
+}) {
   const [q, setQ] = useState("");
-  const [reply, setReply] = useState<string | null>(null);
-
-  const submit = () => {
-    const question = q.trim();
-    if (!question) return;
-    let answer: string;
-    if (item.id === "u9") {
-      answer =
-        "依据 MT9284CS6 数据手册 p2–3：反馈基准 300mV（原 TPS61165 为 200mV），OV 接 LEDA 并取消 C21；SOT-23-6 引脚序与 TI 不同，采样电阻按四档 2.31 / 6.93 / 9.25 / 13.87mA 重算。\n（原型预置回答，未连接真实模型）";
-    } else if (item.id === "u3") {
-      answer =
-        "U3 目前为「采用·待验证」：圣邦微官网列为在产，100–249 颗参考价 ￥1.25；但立创商城检索零库存且不可购（Selection.md 风险段）。建议先取样品并拿书面交期，再复核准 TDFN 3×2 焊盘与反馈 560k/100k、电感 0.47µH。\n（原型预置回答，未连接真实模型）";
-    } else {
-      const firstCheck = cand.checks[0];
-      answer = `依据当前行与数据手册摘要：${firstCheck ? firstCheck.label + (firstCheck.page ? `（${firstCheck.page}）` : "") : "—"}；${cand.changeNote}。${
-        cand.risks.length ? "风险：" + cand.risks.join("；") + "。" : ""
-      }\n（原型预置回答，未连接真实模型）`;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [answer, setAnswer] = useState<MaterialAnalysis>();
+  const submit = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setAnswer(undefined);
+    try {
+      setAnswer(await postMaterialAnalysis(item.id, q));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "AI 核对失败，请检查 PI-agent 连接。");
+    } finally {
+      setBusy(false);
     }
-    setReply(answer);
-    setQ("");
   };
-
   return (
     <>
       <div className="ask-row">
-        <input
-          className="input"
-          placeholder="问 AI：为什么换它 / 还要改什么？"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") submit();
-          }}
-        />
-        <button className="button small" onClick={submit} title="问 AI（原型预置回答）">
+        <input className="input" placeholder="核对型号、参数和封装（可补充问题）" aria-label="单料 AI 核对问题"
+          maxLength={320} value={q} disabled={busy} onChange={e => setQ(e.target.value)}
+          onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) void submit(); }} />
+        <button className="button small" onClick={() => void submit()} disabled={busy}>
           <Icon name="sparkles" size={12} />
-          问
+          {busy ? "核对中…" : "AI 核对"}
         </button>
       </div>
-      {reply ? <div className="ask-reply">{reply}</div> : null}
+      <div className="tb-note muted">通过已配置的 PI 模型分析本行与候选，不自动改料。</div>
+      {error && <div className="ask-reply" role="alert">{error}</div>}
+      {answer && <div className="ask-reply" role="status" style={{ overflowWrap: "anywhere" }}>
+        <strong>AI 建议　</strong>{answer.finding}{"\n"}
+        <strong>请核对　</strong>{answer.check}
+        {answer.query && <div style={{marginTop: 6}}>
+          <button className="button small" onClick={() => void onSearch(item.id, answer.query)} title={answer.query}>
+            <Icon name="search" size={12} /> 立创搜索 {answer.query.slice(0, 24)}
+          </button>
+        </div>}
+      </div>}
     </>
   );
 }
@@ -154,6 +156,8 @@ export default function DetailDrawer({
   }
 
   const cand = activeCandidate(item);
+  const analysis = <AskBlock item={item} onSearch={onOpenSearch}
+    key={JSON.stringify([item.id, item.origLcsc, item.origMpn, item.origValue, item.origPackage, cand?.id, cand?.lcsc, cand?.mpn])} />;
   const candIndex = cand ? item.candidates.findIndex((c) => c.id === cand.id) : -1;
   const updatedAt = item.lastAgentUpdate
     ? new Date(item.lastAgentUpdate).toLocaleString("zh-CN", {
@@ -486,7 +490,9 @@ export default function DetailDrawer({
 
           {/* Column 3: risks, sources, Taobao, ask AI */}
           <div className="detail-col third">
-            <h4>风险与渠道</h4>
+            <h4>核对型号与参数</h4>
+            {analysis}
+            <h4 style={{marginTop: 10}}>风险与渠道</h4>
             <ul className="risk-list">
               {cand.risks.map((risk) => (
                 <li key={risk}>
@@ -600,8 +606,6 @@ export default function DetailDrawer({
                 </button>
               </div>
             </div>
-
-            <AskBlock item={item} cand={cand} />
           </div>
         </div>
       ) : item.candidates.length === 0 ? (
@@ -631,8 +635,8 @@ export default function DetailDrawer({
             </div>
           </div>
           <div>
-            <h4>常用料命中</h4>
-            <div className="tb-note muted">还没有候选，暂时无法匹配常用料。</div>
+            <h4>核对未匹配物料</h4>
+            {analysis}
           </div>
         </div>
       ) : (
@@ -663,6 +667,7 @@ export default function DetailDrawer({
             </div>
           </div>
           <div>
+            {analysis}
             <h4>常用料命中</h4>
             {common ? (
               <div className="taobao-box" style={{ marginTop: 0 }}>

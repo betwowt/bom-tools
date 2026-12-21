@@ -25,6 +25,7 @@ const BOOLEAN_FLAGS = new Set([
   'no-datasheet',
   'no-cache',
   'headless',
+  'silent',
   'version',
 ]);
 
@@ -41,7 +42,8 @@ const USAGE = `LCSC 找料 Agent — 操作浏览器从立创商城为项目找�
       --no-verify                不打开商品详情页核验（仅用搜索卡片）
       --no-datasheet             不下载/不核验数据手册
       --no-cache                 忽略页面缓存
-      --headless                 无头模式启动自带 Edge（立创 static CDN 会拦截无头，仅供调试）
+      --silent                   静默模式：无头启动自带 Edge，不弹出浏览器窗口
+      --headless                 --silent 的别名（兼容旧参数）
       --profile <dir>            自带浏览器的持久化 profile 目录（默认 .lcsc-profile，可保留登录态）
       --kicad <projectDir>       选中后把料号导入 KiCad 工程（复用 lcsc-browser-bridge-repo）
       --bridge <dir>             指定 lcsc-browser-bridge-repo 目录（默认 ../lcsc-browser-bridge-repo 或 LCSC_BRIDGE_DIR）
@@ -114,7 +116,7 @@ async function withSession(opts, fn) {
   const logger = (msg) => console.log(msg);
   const engine = await createEngine({
     engine: opts.engine || 'auto',
-    headless: Boolean(opts.headless),
+    headless: Boolean(opts.headless || opts.silent),
     profileDir: path.resolve(opts.profile || '.lcsc-profile'),
     logger,
   });
@@ -148,11 +150,17 @@ async function commandFind(opts) {
   const logger = (msg) => console.log(msg);
   const engine = await createEngine({
     engine: opts.engine || 'auto',
-    headless: Boolean(opts.headless),
+    headless: Boolean(opts.headless || opts.silent),
     profileDir: path.resolve(opts.profile || '.lcsc-profile'),
     logger,
   });
-  logger(`浏览器引擎：${engine.name === 'bsk' ? 'bsk（用户已登录浏览器）' : '本机 Edge/Chrome（Playwright）'}`);
+  logger(
+    `浏览器引擎：${
+      engine.name === 'bsk'
+        ? 'bsk（用户已登录浏览器）'
+        : `本机 Edge/Chrome（${engine.headless ? '静默无头' : '可见'} · Playwright）`
+    }`,
+  );
   const cache = new FileCache({ dir: cacheDir, enabled: !opts['no-cache'] });
   const session = new LcscSession({ engine, cache, logger });
   try {

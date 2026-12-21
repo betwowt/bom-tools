@@ -3171,6 +3171,171 @@ table.diff-table td:nth-child(5) {
   width: min(680px, 100%);
 }
 
+.quote-modal {
+  width: min(640px, 100%);
+}
+
+.quote-mode-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quote-mode-group legend {
+  margin-bottom: 2px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.quote-mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.quote-mode-option:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+.quote-mode-option.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.quote-mode-option input {
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.quote-mode-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quote-mode-copy strong {
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.quote-mode-copy span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.quote-check-box {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.quote-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quote-check-head strong {
+  display: block;
+  font-size: 12px;
+}
+
+.quote-check-head .muted {
+  font-size: 10.5px;
+}
+
+.quote-check-loading,
+.quote-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.quote-check-list {
+  display: grid;
+  gap: 5px;
+}
+
+.quote-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.quote-check-row .status-dot {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+
+.quote-check-row strong {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.quote-check-row div > span {
+  display: block;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.quote-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quote-warn-note {
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.quote-modal-actions {
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 18px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.quote-foot-hint {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.quote-foot-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .brand-dict-modal .modal-sub {
   white-space: normal;
   line-height: 1.5;

@@ -111,6 +111,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>("u9");
   const [boardQty, setBoardQty] = useState(100);
   const [rules, setRules] = useState<ReviewRules>({ onlyKey: true, ignorePassives: true });
+  const [silentLookup, setSilentLookup] = useState(true);
   const [verifyChecks, setVerifyChecks] = useState<Record<string, boolean>>({});
   const [activity, setActivity] = useState<ActivityEntry[]>(FALLBACK_ACTIVITY);
   const [agentMessages, setAgentMessages] = useState<AgentMessage[]>([]);
@@ -118,6 +119,7 @@ export default function App() {
   const [serverMode, setServerMode] = useState(false);
   const [systemCheck, setSystemCheck] = useState<SystemCheckResult | null>(null);
   const [systemCheckLoading, setSystemCheckLoading] = useState(false);
+  const systemCheckInFlightRef = useRef<Promise<SystemCheckResult> | null>(null);
   const serverModeRef = useRef(false);
   const verifyRef = useRef(verifyChecks);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -194,6 +196,7 @@ export default function App() {
     setSelectedId(snapshot.selectedId);
     setVerifyChecks(snapshot.verifyChecks);
     setRules(snapshot.rules ?? { onlyKey: true, ignorePassives: true });
+    setSilentLookup(snapshot.silentLookup !== false);
     setActivity(snapshot.activity);
     setAgentMessages(snapshot.agentMessages ?? []);
     setAgentRunning(snapshot.agentRunning === true);
@@ -203,7 +206,14 @@ export default function App() {
     async (silent = false): Promise<void> => {
       if (!silent) setSystemCheckLoading(true);
       try {
-        setSystemCheck(await getSystemCheck());
+        let pending = systemCheckInFlightRef.current;
+        if (!pending) {
+          pending = getSystemCheck().finally(() => {
+            systemCheckInFlightRef.current = null;
+          });
+          systemCheckInFlightRef.current = pending;
+        }
+        setSystemCheck(await pending);
       } catch (err: unknown) {
         if (!silent) toast(errorText(err));
       } finally {
@@ -251,7 +261,13 @@ export default function App() {
   }, [applyState]);
 
   const runUi = useCallback(
-    (patch: { view?: View; selectedId?: string | null; boardQty?: number; rules?: Partial<ReviewRules> }) => {
+    (patch: {
+      view?: View;
+      selectedId?: string | null;
+      boardQty?: number;
+      rules?: Partial<ReviewRules>;
+      silentLookup?: boolean;
+    }) => {
       if (!serverModeRef.current) return;
       void postUi(patch)
         .then(applyState)
@@ -288,6 +304,14 @@ export default function App() {
     (patch: Partial<ReviewRules>) => {
       setRules((prev) => ({ ...prev, ...patch }));
       runUi({ rules: patch });
+    },
+    [runUi],
+  );
+
+  const onSilentLookupChange = useCallback(
+    (silent: boolean) => {
+      setSilentLookup(silent);
+      runUi({ silentLookup: silent });
     },
     [runUi],
   );
@@ -397,13 +421,13 @@ export default function App() {
     }
   }, [applyState, toast]);
 
-  const onQuote = useCallback(async (force = false) => {
+  const onQuote = useCallback(async (force = false, silent?: boolean) => {
     if (!serverModeRef.current) {
       toast("控制 API 未连接：立创查价需要本机控制服务");
       throw new Error("控制 API 未连接");
     }
     try {
-      const result = await postQuote(force);
+      const result = await postQuote(force, silent);
       applyState(result.state);
       const suffix =
         result.board.unpricedItems > 0 ? ` · ${result.board.unpricedItems} 组无 MPN/LCSC 未报价` : "";
@@ -895,6 +919,10 @@ export default function App() {
               onSelectCandidate={onSelectCandidate}
               onRunStrategy={onRunStrategy}
               onQuote={onQuote}
+              silentLookup={silentLookup}
+              systemCheck={systemCheck}
+              systemCheckLoading={systemCheckLoading}
+              onRefreshSystemCheck={refreshSystemCheck}
               onOpenSearch={onOpenSearch}
               onDeleteCache={onDeleteCache}
               pickerPick={pickerPick && pickerPick.itemId === selectedId ? pickerPick : null}
@@ -950,6 +978,8 @@ export default function App() {
               toast={toast}
               rules={rules}
               onRulesChange={onRulesChange}
+              silentLookup={silentLookup}
+              onSilentLookupChange={onSilentLookupChange}
               brandDict={brandDict}
               onSaveBrandDict={saveBrandDict}
               passiveCount={project.source === "seed" ? passiveGroups.length : items.filter(isPassiveReviewItem).length}

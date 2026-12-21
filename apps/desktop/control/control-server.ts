@@ -16,16 +16,13 @@ import {
   type ProjectImportSources,
 } from "./project-import";
 import { runDefaultStrategy } from "./strategy";
-import {
-  buildBomLookupQuery,
-  categoryMatchesKind,
-  footprintPackageHint,
-  inferComponentKind,
-  inferredBomCategory,
-} from "./component-kind";
+import { categoryMatchesKind, inferredBomCategory } from "./component-kind";
+import { quoteInput } from "./quote-input";
+import { analyzeAmbiguity } from "./ambiguity";
 import { createAgentRuntime, type AgentTestOptions } from "./agent-runtime";
 import { controlAppWindow, type NativeWindowAction } from "./native-window";
 import {
+  CatalogAccessError,
   deleteCachedParts,
   hasCachedPart,
   lookupPart,
@@ -249,6 +246,7 @@ function normalizeItem(raw: unknown, existing: ReviewItem | undefined): ReviewIt
     origOrigin: r.origOrigin !== undefined ? asOrigin(r.origOrigin, base.origOrigin) : base.origOrigin,
     origPackage: r.origPackage !== undefined ? asString(r.origPackage) : base.origPackage,
     origNote: typeof r.origNote === "string" ? r.origNote : base.origNote,
+    origQuery: typeof r.origQuery === "string" ? r.origQuery : base.origQuery,
     origValue:
       r.origValue !== undefined ? asString(r.origValue) : base.origValue,
     origSpecs:
@@ -926,6 +924,7 @@ async function searchAutoSourceAlternative(
   item: ReviewItem,
   boardQty: number,
   reference: Candidate | undefined,
+  silent = true,
 ): Promise<AutoSourcePick | null> {
   if (!item.origMpn && !item.origLcsc && !item.origValue) return null;
   const demand = Math.max(1, item.qty * Math.max(1, boardQty));
@@ -975,7 +974,7 @@ async function searchAutoSourceAlternative(
   for (const query of autoSourceQueries(item)) {
     let rows: LookupPart[] = [];
     try {
-      rows = await searchCandidates(query, 30, originalCached ? {} : { liveOnly: true });
+      rows = await searchCandidates(query, 30, originalCached ? { silent } : { liveOnly: true, silent });
     } catch {
       continue;
     }
@@ -1369,7 +1368,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
 
   function schedulePersist(): void {
     if (!sessionFile) return;
-    clearTimeout(persistTimer);
+    if (persistTimer) clearTimeout(persistTimer);
     persistTimer = setTimeout(() => {
       persistTimer = null;
       persistSessionNow();
@@ -1416,6 +1415,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
               ? saved.rules.ignorePassives
               : true,
         },
+        silentLookup: typeof saved.silentLookup === "boolean" ? saved.silentLookup : true,
         activity: Array.isArray(saved.activity) ? saved.activity : [],
         agentMessages: Array.isArray(saved.agentMessages) ? saved.agentMessages : [],
         agentRunning: false,
@@ -1504,6 +1504,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
       selectedId: "u9",
       verifyChecks: {},
       rules: { onlyKey: true, ignorePassives: true },
+      silentLookup: true,
       activity: [],
       agentMessages: [],
       agentRunning: false,
@@ -1767,7 +1768,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
           checked += 1;
           const reference = activeCandidateOf(live) ?? live.candidates[0];
           try {
-            const pick = await searchAutoSourceAlternative(live, st.boardQty, reference);
+            const pick = await searchAutoSourceAlternative(live, st.boardQty, reference, st.silentLookup !== false);
             const current = st.items.find((item) => item.id === snapshot.id);
             if (!current) {
               skipped += 1;
@@ -1825,6 +1826,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
               `[${checked}/${total}] ${live.refs} ${live.fnLabel} 自动检索失败：${detail}`,
               "AI 自动找料",
             );
+            if (err instanceof CatalogAccessError) break;
           }
         }
         const summary =
@@ -1942,6 +1944,25 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
       return;
     }
 
+    if (method === "POST" && segments.length === 4 && segments[1] === "items" && segments[3] === "analyze") {
+      requireHuman(ctx, "请在物料详情中发起单行 AI 核对。");
+      const id = decodeURIComponent(segments[2]);
+      const item = st.items.find(row => row.id === id);
+      if (!item) itemNotFound(id);
+      if (st.agentRunning) throw new Error("AI 正在运行，请稍后再试。");
+      st.agentRunning = true;
+      ctx.broadcast();
+      try {
+        const result = await analyzeAmbiguity(item, activeCandidate(item) ?? undefined,
+          asString(b.question), prompt => agentRuntime.reviewMaterial(prompt));
+        sendJson(res, 200, { ok: true, ...result });
+      } finally {
+        st.agentRunning = false;
+        ctx.broadcast();
+      }
+      return;
+    }
+
     if (method === "POST" && path === "/api/agent/test") {
       requireHuman(ctx, "AI Agent 连接测试由评审人在界面触发。");
       if (st.agentRunning) {
@@ -1966,7 +1987,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
         pushAgentMessage("error", `${label} 连接测试失败（${result.latencyMs} ms）：${result.message}`, "agent-test");
       }
       ctx.broadcast();
-      sendJson(res, 200, { ok: true, ...result });
+      sendJson(res, 200, result);
       return;
     }
 
@@ -2114,6 +2135,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
           : undefined;
       const loaded = await loadProjectFromPaths({
         dir: dirRaw || undefined,
+        pdfChipPackage: asString(b.pdfChipPackage),
         resultPath: resultRaw || undefined,
         nameHint: nameOverride || undefined,
         versionHint: version,
@@ -2168,8 +2190,8 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
       const rawName = pathBasename(asString(b.filename).trim());
       if (!rawName) throw new Error("请选择要导入的文件");
       const ext = pathExtname(rawName).toLowerCase();
-      if (![".pdf", ".csv", ".json", ".kicad_sch", ".kicad_pro"].includes(ext)) {
-        throw new Error("仅支持原理图 PDF、BOM CSV、KiCad .kicad_sch/.kicad_pro、project.json 或 result.json");
+      if (![".pdf", ".csv", ".tsv", ".json", ".kicad_sch", ".kicad_pro"].includes(ext)) {
+        throw new Error("仅支持原理图 PDF、BOM CSV/TSV、KiCad .kicad_sch/.kicad_pro、project.json 或 result.json");
       }
       const base64 = asString(b.contentBase64).replace(/^data:[^,]*,/, "");
       if (!base64) throw new Error("文件内容为空");
@@ -2195,6 +2217,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
       try {
         loaded = await loadProjectFromPaths({
           dir: savedPath,
+          pdfChipPackage: asString(b.pdfChipPackage),
           nameHint: nameOverride || undefined,
           versionHint: version,
         });
@@ -2259,31 +2282,35 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
 
     if (method === "POST" && path === "/api/project/quote") {
       const force = b.force === true;
+      const silentLookup = typeof b.silent === "boolean" ? b.silent : st.silentLookup !== false;
       let priced = 0;
       let skipped = 0;
       const quotedIds: string[] = [];
+      let liveChecked = false;
+      let interrupted = "";
+      let retriesFound = 0;
       const failed: { id: string; refs: string; query: string; reason: string }[] = [];
       const capturedAt = nowIso().slice(0, 10);
-      pushAgentMessage("system", `开始立创查价：共 ${st.items.length} 组物料（优先本地缓存，缺失项实时查立创）…`, "查价");
+      pushAgentMessage(
+        "system",
+        `开始立创查价（${silentLookup ? "静默模式" : "可见浏览器模式"}）：共 ${st.items.length} 组物料（优先本地缓存，缺失项实时查立创）…`,
+        "查价",
+      );
       for (const item of st.items) {
+        const { skip, valueDefined, lookup } = quoteInput(item);
+        if (skip) {
+          item.category = "非采购件";
+          skipped += 1;
+          quotedIds.push(item.id);
+          continue;
+        }
         const previousCategory = item.category;
-        const valueDefined =
-          item.sourceType === "bom" && Boolean(item.origQuery?.trim()) && Boolean(item.origValue?.trim());
-        const hintsKind = inferComponentKind(item.refs, item.origPackage, item.origValue ?? "");
-        const packageHint = footprintPackageHint(item.origPackage);
+        const { expectKind: hintsKind, query: searchQuery, lcsc: lookupCode, mpn: lookupMpn } = lookup;
         const hintedCategory = inferredBomCategory(hintsKind, item.origPackage);
         if (item.sourceType === "bom") {
           item.category = hintedCategory ?? "未分类";
         }
-        const rawQuery = item.origQuery?.trim() || "";
-        const contextualQuery =
-          valueDefined && item.origValue
-            ? buildBomLookupQuery({ refs: item.refs, packageName: item.origPackage, value: item.origValue }) ?? rawQuery
-            : rawQuery;
-        const searchQuery = contextualQuery;
         if (valueDefined && searchQuery) item.origQuery = searchQuery;
-        const lookupCode = valueDefined ? "" : item.origLcsc;
-        const lookupMpn = valueDefined ? "" : item.origMpn;
         if (!lookupMpn && !lookupCode && !searchQuery) {
           failed.push({ id: item.id, refs: item.refs, query: item.fnLabel, reason: "未标注 MPN/LCSC/搜索词" });
           continue;
@@ -2301,23 +2328,67 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
           skipped += 1;
           continue;
         }
-        const part = await lookupPart({
-          lcsc: lookupCode,
-          mpn: lookupMpn,
-          query: searchQuery || undefined,
-          expectKind: hintsKind,
-          packageHint,
-          valueHint: item.origValue,
-          allowCli: true,
-        });
+        // Local hits require no browser. Before the first network fallback,
+        // verify the same profile as the CLI. Stop the batch on a login redirect.
+        let part = await lookupPart({ ...lookup, allowCli: false });
+        if (!part || part.estimateKind === "missing") {
+          try {
+            if (!liveChecked) {
+              const check = await checkSystem();
+              if (!check.liveReady || check.loginWindowOpen) {
+                throw new CatalogAccessError(check.loginWindowOpen ? "请关闭登录窗口后继续。" : check.summary);
+              }
+              liveChecked = true;
+            }
+            part = await lookupPart({ ...lookup, allowCli: true, silent: silentLookup });
+          } catch (err) {
+            if (!(err instanceof CatalogAccessError)) throw err;
+            interrupted = err.message;
+            break;
+          }
+        }
         if (!part) {
           failed.push({
             id: item.id,
             refs: item.refs,
             query: searchQuery || lookupCode || lookupMpn,
-            reason: "未在本地缓存/立创查询到",
+            reason: "没有找到可核实的匹配，请核对编号、型号、封装和参数",
           });
           continue;
+        }
+        if (part.retryQuery) retriesFound++;
+        if (part.estimateReason) {
+          const flag = part.estimateKind === "missing" ? "未命中原型号" : "原型号冲突";
+          const estimate = baselineCandidateFromLookup(item, part);
+          estimate.id = `${item.id}-estimate`;
+          estimate.priority = "suggest";
+          estimate.levels = [];
+          estimate.strategyHits = ["参数估价"];
+          estimate.rationale = part.estimateReason;
+          estimate.risks = [part.estimateReason];
+          estimate.changeNote = flag + "，仅供估价";
+          estimate.specs = compareMaterial(item, estimate, st.boardQty).specs;
+          const old = item.candidates.findIndex(c => c.id === estimate.id);
+          if (old < 0) item.candidates.push(estimate);
+          else {
+            const previous = item.candidates[old];
+            if (previous.lcsc !== estimate.lcsc && item.decision !== "undecided" && item.decision !== "suggested") {
+              item.needsReview = true;
+            }
+            item.candidates[old] = { ...estimate, checks: previous.checks, verify: previous.verify };
+          }
+          item.tags = [...(item.tags ?? []).filter(t => t !== "原型号冲突" && t !== "未命中原型号"), flag];
+          if (item.candidates.length === 1) item.selectedCandidateId = estimate.id;
+          priced += 1;
+          continue;
+        }
+        if (item.tags?.some(t => t === "原型号冲突" || t === "未命中原型号")) {
+          item.tags = item.tags.filter(t => t !== "原型号冲突" && t !== "未命中原型号");
+          const estimateId = `${item.id}-estimate`;
+          if (item.decision === "undecided" || item.decision === "suggested") {
+            item.candidates = item.candidates.filter(c => c.id !== estimateId);
+            if (item.selectedCandidateId === estimateId) item.selectedCandidateId = undefined;
+          } else item.needsReview = true;
         }
         const price = toPriceSource(part, capturedAt);
         if (valueDefined) {
@@ -2440,14 +2511,15 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
         unpricedItems,
         boardQty: st.boardQty,
       };
-      const baseSummary = `立创查价：新报价 ${priced} 项${skipped ? `，跳过 ${skipped} 项` : ""}${
+      const estimates = st.items.filter(item => item.tags?.some(t => t === "原型号冲突" || t === "未命中原型号")).length;
+      const baseSummary = `立创查价：新报价 ${priced} 项${retriesFound ? `，二次检索命中 ${retriesFound} 项` : ""}${estimates ? `，参数估价待核对 ${estimates} 项` : ""}${skipped ? `，跳过 ${skipped} 项` : ""}${
         failed.length ? `，未匹配 ${failed.length} 项` : ""
       }；整板估算 ￥${board.originalPerBoard.toFixed(4)}/板（${st.boardQty} 板 ￥${(
         board.originalPerBoard * st.boardQty
       ).toFixed(2)}）`;
       let quotePath: string | undefined;
       const root = st.project.root;
-      if (root && fs.existsSync(root) && fs.statSync(root).isDirectory()) {
+      if (!interrupted && root && fs.existsSync(root) && fs.statSync(root).isDirectory()) {
         try {
           const tmpDir = projectTmpDir(root);
           fs.mkdirSync(tmpDir, { recursive: true });
@@ -2505,11 +2577,11 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
           quotePath = undefined;
         }
       }
-      const summary = quotePath
+      const summary = interrupted ? `查价已暂停，保留本次已查到的 ${priced} 项。${interrupted}` : quotePath
         ? `${baseSummary}；查价数据已保存至 .lcsc-tmp/${pathBasename(quotePath)}`
         : baseSummary;
       pushActivity(actor, actorName, "quote", summary);
-      pushAgentMessage("system", `立创查价完成：${summary}`, "查价");
+      pushAgentMessage(interrupted ? "error" : "system", summary, "查价");
       if (failed.length > 0) {
         pushAgentMessage(
           "error",
@@ -2521,7 +2593,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
         );
       }
       ctx.broadcast();
-      sendJson(res, 200, { ok: true, summary, priced, skipped, failed, board, quotePath, state: st });
+      sendJson(res, 200, { ok: true, summary, priced, skipped, failed, board, quotePath, interrupted, retriesFound, silent: silentLookup, state: st });
       return;
     }
 
@@ -2565,7 +2637,9 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
       const mpn = asString(b.mpn).trim() || undefined;
       const query = asString(b.query).trim() || undefined;
       const directManual = b.direct === true && isRecord(b.manual);
-      let part: LookupPart | null = directManual ? null : await lookupPart({ lcsc, mpn, query });
+      let part: LookupPart | null = directManual
+        ? null
+        : await lookupPart({ lcsc, mpn, query, silent: st.silentLookup !== false });
       if (!part && isRecord(b.manual)) part = manualPartFromBody(b);
       if (!part) {
         throw new Error(
@@ -2600,7 +2674,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
       let part: LookupPart | null = null;
       let queryUsed = "";
       if (explicitLcsc || explicitMpn) {
-        part = await lookupPart({ lcsc: explicitLcsc, mpn: explicitMpn });
+        part = await lookupPart({ lcsc: explicitLcsc, mpn: explicitMpn, silent: st.silentLookup !== false });
         queryUsed = explicitLcsc || explicitMpn;
       }
       if (!part) {
@@ -2613,7 +2687,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
           `${item.fnLabel} ${item.origPackage || ""}`.trim(),
         ].filter((q, idx, arr) => q && arr.indexOf(q) === idx);
         for (const query of queries) {
-          const rows = await searchCandidates(query, 12);
+          const rows = await searchCandidates(query, 12, { silent: st.silentLookup !== false });
           const samePackage = rows.filter(
             (row) =>
               (row.prices?.length ?? 0) > 0 &&
@@ -2690,7 +2764,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
         const lcsc = asString(b.lcsc).trim() || undefined;
         const mpn = asString(b.mpn).trim() || undefined;
         const query = asString(b.query).trim() || undefined;
-        let part = await lookupPart({ lcsc, mpn, query });
+        let part = await lookupPart({ lcsc, mpn, query, silent: st.silentLookup !== false });
         if (!part && isRecord(b.manual)) part = manualPartFromBody(b);
         if (!part) throw new Error("apply-adjust 需要 candidate，或可查询的 lcsc/mpn/query/manual 字段");
         rawCandidate = adjustCandidateFromLookup(item, part, st.boardQty, "manual").candidate as unknown as Record<string, unknown>;
@@ -2958,7 +3032,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
           throw new Error(`view 必须是 ${VIEWS.join(" / ")}`);
         }
         if (st.view !== b.view) {
-          st.view = b.view;
+          st.view = b.view as ControlState["view"];
           changed = true;
         }
       }
@@ -2990,6 +3064,10 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
           st.rules.ignorePassives = b.rules.ignorePassives;
           changed = true;
         }
+      }
+      if (typeof b.silentLookup === "boolean" && st.silentLookup !== b.silentLookup) {
+        st.silentLookup = b.silentLookup;
+        changed = true;
       }
       if (changed) {
         if (actor === "agent") {
@@ -3351,6 +3429,7 @@ export function createControlEngine(options: ControlEngineOptions = {}): Control
         mpn: mpn || undefined,
         query: mpn || lcsc || undefined,
         allowCli: true,
+        silent: st.silentLookup !== false,
       });
       if (!part) {
         throw new Error(`未在本地缓存或立创商城查到「${lcsc || mpn}」，请核对编号或型号后重试`);

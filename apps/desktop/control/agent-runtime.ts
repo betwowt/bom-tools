@@ -251,6 +251,7 @@ class PiRpcProcess {
       if (event.success === false) {
         const err = typeof event.error === "string" ? event.error : "PI-agent 拒绝了请求";
         cur.errorText = sanitizeSecretText(err);
+        this.failCurrent(new Error(cur.errorText));
       }
       return;
     }
@@ -270,7 +271,7 @@ class PiRpcProcess {
       }
       return;
     }
-    if (type === "agent_settled") {
+    if (type === "agent_settled" || type === "agent_end") {
       this.finishCurrent();
     }
   }
@@ -329,7 +330,7 @@ async function detectPiVersion(): Promise<PiDetectResult> {
       clearTimeout(timer);
       resolve(result);
     };
-    let child: ChildProcessWithoutNullStreams;
+    let child;
     try {
       child = spawn(piCommand(), ["--version"], {
         shell: true,
@@ -428,6 +429,18 @@ export class AgentRuntime {
     const detected = await this.detectPi();
     if (!detected.available) throw new Error(detected.error || "未检测到本机 PI-agent（pi 命令）");
     return await this.getPiProcess(cfg.piModel).prompt(text, timeoutMs);
+  }
+
+  async reviewMaterial(prompt: string): Promise<string> {
+    const detected = await this.detectPi();
+    if (!detected.available) throw new Error("未检测到 PI-agent，请在设置中检查 AI 连接。");
+    // No shared chat history, extensions, files or tools for a component check.
+    const isolated = new PiRpcProcess(this.cwd, this.cfg.piModel);
+    try {
+      return await isolated.prompt(prompt, PI_PROMPT_TIMEOUT_MS);
+    } finally {
+      isolated.close();
+    }
   }
 
   async status(): Promise<AgentRuntimeStatus> {

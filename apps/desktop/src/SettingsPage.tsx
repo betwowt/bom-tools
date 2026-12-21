@@ -20,6 +20,8 @@ export default function SettingsPage({
   toast,
   rules,
   onRulesChange,
+  silentLookup,
+  onSilentLookupChange,
   brandDict,
   onSaveBrandDict,
   passiveCount,
@@ -31,6 +33,8 @@ export default function SettingsPage({
   toast: (message: string) => void;
   rules: ReviewRules;
   onRulesChange: (patch: Partial<ReviewRules>) => void;
+  silentLookup: boolean;
+  onSilentLookupChange: (silent: boolean) => void;
   brandDict: BrandDictionary;
   onSaveBrandDict: (next: BrandDictionary) => Promise<void>;
   passiveCount: number;
@@ -314,14 +318,29 @@ export default function SettingsPage({
             <div className="card">
               <div className="card-head">
                 <h2>浏览器与数据源</h2>
-                <span className="hint">可见浏览器 · 不绕验证码</span>
+                <span className="hint">静默查价 · 不绕验证码</span>
               </div>
               <div className="form-grid">
+                <label>查价模式</label>
+                <div>
+                  <label style={{ display: "flex", alignItems: "center", gap: 7, cursor: "pointer", fontSize: 12.5 }}>
+                    <input
+                      type="checkbox"
+                      checked={silentLookup}
+                      onChange={(e) => onSilentLookupChange(e.target.checked)}
+                    />
+                    <span>静默模式（查价不弹浏览器窗口）</span>
+                  </label>
+                  <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.5, marginTop: 4 }}>
+                    开启后用后台无头浏览器查询，不弹出窗口；首次登录或遇到立创滑块验证时，先点上方的「打开登录窗口」完成，
+                    或临时关闭静默模式在可见浏览器中重试。
+                  </div>
+                </div>
                 <label>浏览器引擎</label>
                 <select className="select" value={engine} onChange={(e) => setEngine(e.target.value)}>
                   <option value="auto">auto（优先 bsk，其次本机 Edge）</option>
                   <option value="bsk">bsk（已连接浏览器）</option>
-                  <option value="edge">本机 Edge（Playwright 有头）</option>
+                  <option value="edge">本机 Edge（Playwright，受静默模式控制）</option>
                 </select>
                 <label>bsk 状态</label>
                 <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
@@ -336,8 +355,8 @@ export default function SettingsPage({
                 </div>
                 <label>登录 / 验证</label>
                 <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.5 }}>
-                  先在上方「运行环境与立创登录」点「打开登录窗口」完成一次登录；实时查价/自动找料会复用查价 profile
-                  的登录态。滑块等验证仍在可见浏览器由你完成，不自动绕过。
+                  先在上方「运行环境与立创登录」点「打开登录窗口」完成一次登录；静默查价/自动找料会复用查价 profile
+                  的登录态。静默模式不显示滑块等验证页面，需要验证时临时关闭静默模式或完成登录后再重试，不自动绕过验证码。
                 </div>
               </div>
               <div style={{ display: "flex", gap: 6, marginTop: 10 }}>

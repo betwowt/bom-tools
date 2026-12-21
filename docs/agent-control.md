@@ -67,6 +67,8 @@ interface ControlState {
   view: View;                        // review | versions | change | common | chat | settings
   selectedId: string | null;
   verifyChecks: Record<string, boolean>;
+  rules: ReviewRules;                // { onlyKey, ignorePassives }
+  silentLookup: boolean;             // 静默查价（无头浏览器，不弹窗口）；默认 true
   activity: ActivityEntry[];         // { id, at, actor: seed|agent|human, actorName, action, summary }
 }
 
@@ -102,14 +104,14 @@ interface ProjectState {
 
 | 方法 | 路径 | Body | 效果 |
 |---|---|---|---|
-| POST | `/api/ui` | `{ view?, selectedId?, boardQty? }` | 切换当前视图 / 选中项 / 板数（并推给所有界面）。校验：view 枚举、selectedId 必须存在或 `null`、boardQty 为 1–9999 整数。界面变化记 `ui` 日志 |
+| POST | `/api/ui` | `{ view?, selectedId?, boardQty?, rules?, silentLookup? }` | 切换当前视图 / 选中项 / 板数 / 评审规则 / 静默查价开关（并推给所有界面）。校验：view 枚举、selectedId 必须存在或 `null`、boardQty 为 1–9999 整数、silentLookup 为布尔值。界面变化记 `ui` 日志 |
 | POST | `/api/import/result` | CLI `find` 的 `result.json`，或 `{ items?: ReviewItem[], library?: CommonPart[] }`（至少一个非空） | 自动识别两种格式。CLI 结果走项目导入适配（`mode: "cli-result"`），按项目名/版本合并并返回 `{ ok, summary, mode, project, warnings, stats, state }`；评审结果走批量合并（返回 `stats:{ added, updated, needsReview, ignoredDecisions, libAdded, libUpdated }`） |
 | POST | `/api/items` | `{ item: ReviewItem }`（或直接 ReviewItem） | 新增或更新单个物料组；缺省字段沿用旧值；已人工决策项保留决策并可能标待复审。返回 `{ ok, summary, result, state }` |
 | POST | `/api/items/:id/candidates` | `{ candidate: Candidate, select?: boolean, itemPatch?: { refs?, qty?, fnLabel?, category?, note? } }` | 新增或按 `candidate.id` 更新候选。候选缺 `id` 时自动生成 `${item.id}-c${n}`。`item.candidates` 为空或 `select:true` 时设为主候选。对已人工决策项：记待复审。返回 `{ ok, summary, candidate, item, state }` |
 | POST | `/api/items/:id/select-candidate` | `{ candidateId }` | 切换主候选。Agent 对已人工决策项操作会标待复审。返回 `{ ok, summary, state }` |
 | POST | `/api/library` | `{ part: CommonPart }`（或直接 CommonPart） | 按 `id` 或 `lcsc` 匹配的常用料新增/更新；至少需要 `lcsc` 或 `mpn`。返回 `{ ok, part, state }` |
 | DELETE | `/api/library/:id` | — | 按 `id` 移除常用料；返回 `{ ok, state }` |
-| POST | `/api/project/quote` | `{ force?: boolean }` | 按各行的 `origMpn` / `origLcsc` 从 `.lcsc-cache` 或仓库 CLI 查价：补齐 `origBrand/origMpn/origLcsc/origPackage/origSpecs/origStock`，生成原方案基线候选（`candidate.id = <itemId>-orig`），并同步当前版本基线的报价信息。`force:true`（界面「重新查价」）强制重新加载全部物料；`force:false` 也会重查原型号/LCSC 已不在 `.lcsc-cache` 的物料，不再跳过。刷新时同步更新 `origParts` 和原方案基线候选的价格/库存/规格，保留其他替代候选与人工决策。返回 `{ ok, summary, priced, skipped, failed[], board{originalPerBoard,activePerBoard,pricedItems,totalItems,unpricedItems,boardQty}, state }`。无 MPN/LCSC 的阻容行计入 `failed`/`unpricedItems`，不阻断其他行 |
+| POST | `/api/project/quote` | `{ force?: boolean, silent?: boolean }` | 按各行的 `origMpn` / `origLcsc` 从 `.lcsc-cache` 或仓库 CLI 查价：补齐 `origBrand/origMpn/origLcsc/origPackage/origSpecs/origStock`，生成原方案基线候选（`candidate.id = <itemId>-orig`），并同步当前版本基线的报价信息。`silent` 为本次查价覆盖模式（true=静默无头，false=可见浏览器；省略则用状态里的 `silentLookup`）。`force:true`（界面「重新查价」）强制重新加载全部物料；`force:false` 也会重查原型号/LCSC 已不在 `.lcsc-cache` 的物料，不再跳过。刷新时同步更新 `origParts` 和原方案基线候选的价格/库存/规格，保留其他替代候选与人工决策。返回 `{ ok, summary, priced, skipped, failed[], board{originalPerBoard,activePerBoard,pricedItems,totalItems,unpricedItems,boardQty}, silent, state }`。无 MPN/LCSC 的阻容行计入 `failed`/`unpricedItems`，不阻断其他行 |
 | POST | `/api/items/:id/open-search` | `{ query?, inApp? }` | 按原型号/封装/关键词构造立创商城搜索链接。默认在操作系统打开；`inApp:true` 只返回链接由桌面程序内嵌窗口打开；环境变量 `LCSC_NO_OPEN=1` 时只返回链接不拉起浏览器。返回 `{ ok, itemId, query, url, opened, inApp }` |
 | POST | `/api/items/:id/compare` | `{ lcsc?, mpn?, query?, direct?, manual?: { brand?, mpn?, lcsc?, package?, price?, specs? } }` | **单料对比（不落库）**：查型号/LCSC/关键词，或显式传 `manual` 手动参数（`direct:true` 直接使用手填值，不先做慢速在线查询）；返回 `{ ok, itemId, source, candidate, comparison }`（`comparison` 为 `MaterialComparison`，含参数差异、每板/批量价差、封装/型号警告）。只针对当前物料；未找到且未传 `manual` 返回 400 |
 | POST | `/api/items/:id/agent-adjust` | `{ query?, lcsc?, mpn? }` | **Agent 单料自动跑一个结果（限单物料）**：不接受 `items[]`；优先用给定型号/编号，否则从当前行型号/功能与封装检索立创缓存/CLI，返回 `{ ok, scope:"single-item", itemId, queryUsed, source, candidate, comparison, summary }`。只返回预览，不改状态；应用前由人确认 |
@@ -121,7 +123,7 @@ interface ProjectState {
 
 | 方法 | 路径 | Body | 效果 |
 |---|---|---|---|
-| GET | `/api/system/check` | — | 检测实时查价/自动找料所需环境：Node.js ≥ 22、查价 CLI 目录（`src/cli.js`）、CLI 依赖模块（`playwright-core`/`pdf-parse`）、本机 Edge/Chrome、立创登录态（无头读取 `.lcsc-profile` cookie，不弹窗、不绕过登录）、`.lcsc-cache` 文件数。返回 `{ ok, liveReady, summary, checkedAt, checks[{id,label,status,detail,requiredForLive,action?,actionLabel?,path?}], cacheCount, repoRoot, profileDir, loginWindowOpen }`。导入/解析本身不依赖这些实时查价依赖 |
+| GET | `/api/system/check` | — | 检测实时查价/自动找料所需环境：Node.js ≥ 22、查价 CLI 目录（`src/cli.js`）、CLI 依赖模块（`playwright-core`/`pdf-parse`）、本机 Edge/Chrome、立创登录态（无头读取 `.lcsc-profile` cookie，不弹窗、不绕过登录）、`.lcsc-cache` 文件数。打包版设置 `LCSC_EMBEDDED_CLI=1` 时，Node/CLI/模块项按内置运行时直接为 ok，不再要求外部仓库。返回 `{ ok, liveReady, summary, checkedAt, checks[{id,label,status,detail,requiredForLive,action?,actionLabel?,path?}], cacheCount, repoRoot, profileDir, loginWindowOpen }`。导入/解析本身不依赖这些实时查价依赖 |
 | POST | `/api/system/install` | `{ component: "node" \| "modules" \| "browser" }` | **仅评审人**（需 `X-UI-Token`）：`node` 下载官方 Node 22/24 Windows x64 zip（SHA256 校验）解压到 `%LOCALAPPDATA%\LCSC-ReviewDesk\runtime\node`；`modules` 在仓库目录执行 `npm install --omit=dev` 补 `node_modules`；`browser` 尝试 winget 安装 Edge（否则提示手动下载页）。返回 `{ ok, component, summary }` |
 | POST | `/api/system/login/open` | `{}` | **仅评审人**（需 `X-UI-Token`）：用查价 profile（`.lcsc-profile`）打开可见 Edge/Chrome 立创登录窗口；登录后关闭窗口，界面轮询 `/api/system/check` 更新登录态。返回 `{ ok, summary, profileDir }` |
 | POST | `/api/items/:id/decision` | `{ decision, note? }` | 设置人工决策并清除 `needsReview`；写入 `人工决策：<refs> → <标签>` 日志 |

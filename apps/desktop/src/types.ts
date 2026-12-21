@@ -207,6 +207,8 @@ export interface ControlState {
   selectedId: string | null;
   verifyChecks: Record<string, boolean>;
   rules: ReviewRules;
+  /** 查价静默模式：使用无头浏览器，不弹出窗口；默认开启。 */
+  silentLookup: boolean;
   activity: ActivityEntry[];
   agentMessages: AgentMessage[];
   agentRunning: boolean;

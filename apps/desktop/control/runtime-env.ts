@@ -10,6 +10,11 @@ export function appDataDir(): string {
   );
 }
 
+/** True when the packaged SEA backend carries the LCSC CLI and runs it in-process. */
+export function embeddedCliMode(): boolean {
+  return process.env.LCSC_EMBEDDED_CLI === "1";
+}
+
 /** App-managed portable Node runtime installed by the dependency setup action. */
 export function managedNodeDir(): string {
   return path.join(appDataDir(), "runtime", "node");

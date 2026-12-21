@@ -12,7 +12,7 @@ import type {
 import { isRecord } from "./record";
 import { projectTmpDir } from "./paths";
 import { parseKicadSource, parseSchematicPdf, type ParsedSource } from "./source-parser";
-import { buildBomLookupQuery, inferComponentKind, inferredBomCategory } from "./component-kind";
+import { buildBomLookupQuery, inferComponentKind, inferredBomCategory, isNonPurchasableBomLine } from "./component-kind";
 
 /* ------------------------------------------------------------------ */
 /* Output shapes                                                       */
@@ -596,7 +596,7 @@ const BOM_ALIASES: Record<string, string[]> = {
     "项id",
     "项 id",
   ],
-  value: ["value", "comment", "val", "名称", "元件名称", "值", "需求项"],
+  value: ["value", "值", "comment", "val", "名称", "元件名称", "需求项"],
   manufacturer: ["manufacturer", "mfr", "brand", "品牌", "厂商", "厂家", "制造商"],
   mpn: [
     "mpn",
@@ -662,6 +662,40 @@ function normalizeLcscCode(value: string): string {
   return match ? match[1].toUpperCase() : "";
 }
 
+/**
+ * KiCad bridges and 立创EDA footprints often embed the LCSC code as prefix:
+ * `C82942_SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL`, `C7519_SOT-23-6_...`, `C2681529_CONN-SMD_...`.
+ * Recover it when the supplier-part column is blank so lookup resolves by exact code.
+ */
+function lcscCodeFromFootprint(footprint: string): string {
+  const cleaned = footprint.includes(":") ? footprint.split(":").slice(1).join(":") : footprint;
+  // C1206 / C1210 / C1812 are capacitor footprints, including "_2" variants.
+  const match = cleaned.trim().match(/^(C[1-9]\d{2,9})(?=[-_])/i);
+  if (match && /^C(?:1206|1210|1808|1812|1825|2010|2220|2225|2512|2520|3216|3225|4532)$/i.test(match[1])) return "";
+  return match ? match[1].toUpperCase() : "";
+}
+
+function countDesignators(refs: string): number {
+  let count = 0;
+  for (const raw of refs.split(/[,\s，、;；]+/)) {
+    const token = raw.trim().toUpperCase();
+    if (!token) continue;
+    const range = token.match(/^([A-Z]+)(\d+)(?:[-~]([A-Z]*)(\d+))$/);
+    if (range) {
+      const prefix = range[1];
+      const start = Number(range[2]);
+      const endPrefix = range[3] || prefix;
+      const end = Number(range[4]);
+      if (endPrefix === prefix && Number.isFinite(start) && Number.isFinite(end) && end >= start && end - start <= 500) {
+        count += end - start + 1;
+        continue;
+      }
+    }
+    count += 1;
+  }
+  return Math.max(1, count);
+}
+
 export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[] {
   const normalizedText = csvText.replace(/^\uFEFF/, "");
   const delimiter = detectCsvDelimiter(normalizedText);
@@ -676,7 +710,22 @@ export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[]
   if (column.refs === undefined && column.mpn === undefined && column.lcsc === undefined && column.value === undefined) {
     throw new Error(`无法识别 BOM 表头（需要 References/Value/MPN/LCSC 等列）：${filename}`);
   }
+  // 立创EDA Professional exports both Comment and Value columns; Value is often blank while
+  // Comment carries the component value. Keep every matching column as a per-row fallback.
+  const valueColumnCandidates: number[] = [];
+  for (const alias of BOM_ALIASES.value) {
+    header.forEach((cell, index) => {
+      if (cell === alias && !valueColumnCandidates.includes(index)) valueColumnCandidates.push(index);
+    });
+  }
   const cell = (row: string[], key: string): string => {
+    if (key === "value" && valueColumnCandidates.length > 0) {
+      for (const index of valueColumnCandidates) {
+        const entry = (row[index] ?? "").trim();
+        if (entry) return entry;
+      }
+      return "";
+    }
     const index = column[key];
     return index === undefined ? "" : (row[index] ?? "").trim();
   };
@@ -685,14 +734,14 @@ export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[]
   rows.slice(1).forEach((row, index) => {
     if (!row.some((entry) => entry.trim() !== "")) return;
     const dnp = cell(row, "dnp").toLowerCase();
-    if (["1", "true", "yes", "x", "dnp", "dnt"].includes(dnp)) return;
+    if (["1", "true", "yes", "x", "dnp", "dnt", "dnf", "是", "不贴", "不安装"].includes(dnp)) return;
     const refs = cell(row, "refs") || `#${index + 1}`;
     const value = cell(row, "value");
     const manufacturer = cell(row, "manufacturer");
     const supplierPart = cell(row, "lcsc");
-    const lcsc = normalizeLcscCode(supplierPart);
-    const mpn = cell(row, "mpn") || (supplierPart && !lcsc ? supplierPart : "");
     const footprintRaw = cell(row, "footprint");
+    const lcsc = normalizeLcscCode(supplierPart) || lcscCodeFromFootprint(footprintRaw);
+    const mpn = cell(row, "mpn") || (supplierPart && !lcsc && !/^(?:-|N\/A|无)$/i.test(supplierPart) ? supplierPart : "");
     const description = cell(row, "description");
     if (!value && !mpn && !lcsc && !description) return;
     let id = `bom-${slug(refs)}`;
@@ -702,17 +751,18 @@ export function itemsFromBomCsv(filename: string, csvText: string): ReviewItem[]
       suffix += 1;
     }
     usedIds.add(id);
-    const packageName = footprintRaw.includes(":") ? footprintRaw.split(":").slice(1).join(":") : footprintRaw;
+    const packageName = footprintRaw.replace(/^[\w.-]+:(?=[A-Za-z0-9])/, "");
     const qtyText = cell(row, "qty");
-    const refCount = refs
-      .split(/[,\s，、]+/)
-      .map((entry) => entry.trim())
-      .filter(Boolean).length;
-    const qty = qtyText ? positiveInt(qtyText, 1) : Math.max(1, refCount);
+    const refCount = countDesignators(refs);
+    const qty = qtyText ? positiveInt(qtyText, 1) : refCount;
     const fnLabel = value || description || mpn || lcsc || refs;
-    const origQuery = value && !mpn && !lcsc ? buildBomLookupQuery({ refs, packageName, value }) : undefined;
     const kind = inferComponentKind(refs, packageName, value);
-    const inferredCategory = inferredBomCategory(kind, packageName);
+    const nonPurchasable = isNonPurchasableBomLine({ refs, value: value || description, mpn, lcsc, packageName });
+    const inferredCategory = nonPurchasable ? "非采购件" : inferredBomCategory(kind, packageName);
+    const origQuery =
+      !nonPurchasable && value && !mpn && !lcsc
+        ? buildBomLookupQuery({ refs, packageName, value })
+        : undefined;
     items.push({
       id,
       refs,
@@ -795,7 +845,14 @@ function readTextFile(filePath: string): string {
   const stat = statSafe(filePath);
   if (!stat || !stat.isFile()) throw new Error(`文件不存在：${filePath}`);
   if (stat.size > 20 * 1024 * 1024) throw new Error(`文件过大（>20MB）：${filePath}`);
-  return fs.readFileSync(filePath, "utf8");
+  const bytes = fs.readFileSync(filePath);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("gb18030").decode(bytes);
+  }
 }
 
 /** Locate the LCSC-找料软件 workspace from cwd / exe location (for auto-discovering results/<project>/result.json). */
@@ -875,6 +932,8 @@ function findBomInDir(dir: string): string | undefined {
   const candidates = [
     join(dir, "bom.csv"),
     join(dir, "BOM.csv"),
+    join(dir, "bom.tsv"),
+    join(dir, "BOM.tsv"),
     join(dir, "docs", "bom.csv"),
     join(dir, "docs", "BOM.csv"),
   ];
@@ -969,6 +1028,7 @@ export async function loadProjectFromPaths(input: {
   nameHint?: string;
   versionHint?: string;
   sourceType?: "auto" | "kicad" | "schematic" | "bom";
+  pdfChipPackage?: string;
 }): Promise<LoadedProject> {
   const dirInput = cleanLocalPath(input.dir);
   const resultInput = cleanLocalPath(input.resultPath);
@@ -989,7 +1049,7 @@ export async function loadProjectFromPaths(input: {
 
   const assignFile = (filePath: string, purpose: "auto" | "result"): void => {
     const lower = filePath.toLowerCase();
-    if (lower.endsWith(".csv")) {
+    if (lower.endsWith(".csv") || lower.endsWith(".tsv")) {
       bomText = readTextFile(filePath);
       bomPath = filePath;
       return;
@@ -1022,7 +1082,7 @@ export async function loadProjectFromPaths(input: {
       }
       return;
     }
-    throw new Error(`不支持的文件类型（支持 .json / .csv / .kicad_sch / .kicad_pro / .pdf）：${filePath}`);
+    throw new Error(`不支持的文件类型（支持 .json / .csv / .tsv / .kicad_sch / .kicad_pro / .pdf）：${filePath}`);
   };
 
   if (dirInput) {
@@ -1110,7 +1170,7 @@ export async function loadProjectFromPaths(input: {
     parsedSourcePath = kicadInput;
   } else if (forceSource === "schematic") {
     if (!schematicPdfInput) throw new Error("未提供原理图 PDF 路径（.pdf / 含 PDF 的目录）");
-    parsedSource = await parseSchematicPdf(schematicPdfInput);
+    parsedSource = await parseSchematicPdf(schematicPdfInput, input.pdfChipPackage);
     parsedSourcePath = schematicPdfInput;
   } else if (forceSource === "bom") {
     if (!bomText || !bomPath) throw new Error(`没有读取到 BOM CSV：${dirInput || resultInput || ""}`);
@@ -1119,7 +1179,7 @@ export async function loadProjectFromPaths(input: {
       parsedSource = parseKicadSource(kicadInput);
       parsedSourcePath = kicadInput;
     } else if (schematicPdfInput) {
-      parsedSource = await parseSchematicPdf(schematicPdfInput);
+      parsedSource = await parseSchematicPdf(schematicPdfInput, input.pdfChipPackage);
       parsedSourcePath = schematicPdfInput;
     }
   }

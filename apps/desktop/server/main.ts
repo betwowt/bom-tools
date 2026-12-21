@@ -5,6 +5,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { createControlEngine, type ControlEngine } from "../control/control-server";
+import { ensurePdfDomGlobals } from "../control/pdf-dom";
 import embeddedAssets from "virtual:embedded-assets";
 
 interface EmbeddedAsset {
@@ -59,6 +60,14 @@ const dataDir = resolveDataDir();
 const profileDir = process.env.LCSC_APP_PROFILE_DIR || path.join(dataDir, "edge-profile");
 const logPath = process.env.LCSC_APP_LOG || path.join(dataDir, "logs", "app.log");
 const portFile = process.env.LCSC_PORT_FILE || path.join(dataDir, "port.txt");
+
+async function runEmbeddedCli(args: string[]): Promise<number> {
+  ensurePdfDomGlobals();
+  // Must stay dynamic: Playwright/pdf.js initialize when imported and need the
+  // PDF DOM globals prepared above; static imports execute too early.
+  const { main: runCli } = await import("../../../src/cli.js");
+  return await runCli(args);
+}
 
 function appendLog(line: string): void {
   try {
@@ -428,9 +437,22 @@ process.on("unhandledRejection", (reason) => {
   log(`unhandledRejection: ${reason instanceof Error ? (reason.stack ?? reason.message) : String(reason)}`);
 });
 
-void main().catch((err: unknown) => {
-  const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
-  log(`FATAL: ${message}`);
-  showErrorDialog("启动失败：" + (err instanceof Error ? err.message : String(err)) + "\n日志：" + logPath);
-  process.exit(1);
-});
+const entryArgs = process.argv.slice(2);
+const entryPromise = entryArgs[0] === "--lcsc-cli"
+  ? runEmbeddedCli(entryArgs.slice(1)).then(
+      (code) => {
+        process.exitCode = code;
+      },
+      (err: unknown) => {
+        console.error(`\n出错了：${err instanceof Error ? err.message : String(err)}`);
+        if (process.env.LCSC_DEBUG && err instanceof Error) console.error(err.stack || "");
+        process.exitCode = 1;
+      },
+    )
+  : main().catch((err: unknown) => {
+      const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
+      log(`FATAL: ${message}`);
+      showErrorDialog("启动失败：" + (err instanceof Error ? err.message : String(err)) + "\n日志：" + logPath);
+      process.exit(1);
+    });
+void entryPromise;

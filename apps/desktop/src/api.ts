@@ -141,6 +141,7 @@ export async function postUi(patch: {
   selectedId?: string | null;
   boardQty?: number;
   rules?: Partial<ReviewRules>;
+  silentLookup?: boolean;
 }): Promise<ControlState> {
   const res = await fetch("/api/ui", {
     method: "POST",
@@ -353,6 +354,7 @@ export async function postProjectNew(payload: {
 }
 
 export async function postProjectOpen(payload: {
+  pdfChipPackage?: string;
   dir?: string;
   resultPath?: string;
   name?: string;
@@ -381,6 +383,7 @@ export interface ProjectUploadResult {
 }
 
 export async function postProjectUpload(payload: {
+  pdfChipPackage?: string;
   filename: string;
   contentBase64: string;
   name?: string;
@@ -424,7 +427,24 @@ export async function postReset(): Promise<ControlState> {
   return (await parseResponse(res)).state;
 }
 
+export interface MaterialAnalysis {
+  finding: string;
+  check: string;
+  query?: string;
+}
+
+export async function postMaterialAnalysis(itemId: string, question: string): Promise<MaterialAnalysis> {
+  const res = await fetch(`/api/items/${encodeURIComponent(itemId)}/analyze`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-UI-Token": uiToken() },
+    body: JSON.stringify({ question }),
+  });
+  const data = await parseAny(res);
+  return { finding: String(data.finding), check: String(data.check), query: typeof data.query === "string" ? data.query : undefined };
+}
+
 export interface QuoteResult {
+  interrupted?: string;
   state: ControlState;
   summary: string;
   priced: number;
@@ -441,11 +461,11 @@ export interface QuoteResult {
   };
 }
 
-export async function postQuote(force = false): Promise<QuoteResult> {
+export async function postQuote(force = false, silent?: boolean): Promise<QuoteResult> {
   const res = await fetch("/api/project/quote", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-UI-Token": uiToken() },
-    body: JSON.stringify({ force }),
+    body: JSON.stringify({ force, ...(typeof silent === "boolean" ? { silent } : {}) }),
   });
   const data = await parseResponse(res);
   return {
@@ -453,6 +473,7 @@ export async function postQuote(force = false): Promise<QuoteResult> {
     summary: typeof data.summary === "string" ? data.summary : "",
     priced: typeof data.priced === "number" ? data.priced : 0,
     skipped: typeof data.skipped === "number" ? data.skipped : 0,
+    interrupted: typeof data.interrupted === "string" ? data.interrupted : undefined,
     quotePath: typeof data.quotePath === "string" ? data.quotePath : undefined,
     failed: Array.isArray(data.failed) ? (data.failed as QuoteResult["failed"]) : [],
     board: data.board as QuoteResult["board"],

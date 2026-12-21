@@ -11,14 +11,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { isRecord } from "./record";
-import { resolveRepoRoot } from "./lcsc-lookup";
 import {
   appDataDir,
+  embeddedCliMode,
   findBrowserExecutable,
   managedNodeDir,
   managedNodeExe,
   resolveNodeBin,
 } from "./runtime-env";
+import { cliWorkspaceDir, resolveCliInvocation, resolveRepoRoot } from "./lcsc-lookup";
 
 const MIN_NODE_MAJOR = 22;
 const EDGE_DOWNLOAD_URL = "https://www.microsoft.com/zh-cn/edge/download";
@@ -222,15 +223,9 @@ function parseJsonPayload(text: string): Record<string, unknown> | null {
   return null;
 }
 
-function cliEnvFor(browserPath?: string | null): NodeJS.ProcessEnv {
-  const env = { ...process.env };
-  if (browserPath && !env.LCSC_BROWSER_PATH) env.LCSC_BROWSER_PATH = browserPath;
-  return env;
-}
-
-function countCacheFiles(repoRoot: string | null): number {
-  if (!repoRoot) return 0;
-  const cacheDir = path.join(repoRoot, ".lcsc-cache");
+function countCacheFiles(dir: string | null): number {
+  if (!dir) return 0;
+  const cacheDir = path.join(dir, ".lcsc-cache");
   try {
     return fs.readdirSync(cacheDir).filter((name) => name.endsWith(".json")).length;
   } catch {
@@ -243,10 +238,10 @@ async function checkLogin(
   cliOk: boolean,
   modulesOk: boolean,
   browserOk: boolean,
-  repoRoot: string | null,
+  workspaceDir: string,
   browserPath: string | null,
 ): Promise<LoginCheck> {
-  const profileDir = repoRoot ? path.join(repoRoot, ".lcsc-profile") : null;
+  const profileDir = path.join(workspaceDir, ".lcsc-profile");
   if (loginWindowIsOpen()) {
     return {
       loggedIn: false,
@@ -255,7 +250,7 @@ async function checkLogin(
       profileDir,
     };
   }
-  if (!node.sufficient || !cliOk || !modulesOk || !browserOk || !repoRoot || !node.path) {
+  if (!node.sufficient || !cliOk || !modulesOk || !browserOk) {
     return {
       loggedIn: false,
       checked: false,
@@ -263,11 +258,23 @@ async function checkLogin(
       profileDir,
     };
   }
-  const result = await runProcess(
-    node.path,
-    ["src/cli.js", "login-check", "--profile", profileDir ?? ".lcsc-profile", "--json"],
-    { cwd: repoRoot, env: cliEnvFor(browserPath), timeoutMs: 25000 },
+  const invocation = resolveCliInvocation(
+    ["login-check", "--profile", profileDir, "--json"],
+    browserPath && !process.env.LCSC_BROWSER_PATH ? { LCSC_BROWSER_PATH: browserPath } : {},
   );
+  if (!invocation) {
+    return {
+      loggedIn: false,
+      checked: false,
+      detail: "无法检测登录：查价 CLI 不可用",
+      profileDir,
+    };
+  }
+  const result = await runProcess(invocation.command, invocation.args, {
+    cwd: invocation.cwd,
+    env: invocation.env,
+    timeoutMs: 25000,
+  });
   const payload = parseJsonPayload(result.stdout);
   if (payload && payload.ok !== false) {
     const loggedIn = payload.loggedIn === true;
@@ -305,23 +312,34 @@ async function checkLogin(
 }
 
 export async function checkSystem(): Promise<SystemCheckResult> {
-  const node = findNodeInfo();
+  const embedded = embeddedCliMode();
+  const detectedNode = findNodeInfo();
+  const node: NodeInfo = embedded
+    ? {
+        found: true,
+        sufficient: true,
+        version: `v${process.versions.node}`,
+        source: "managed",
+        detail: `内置 Node.js v${process.versions.node}（随软件运行，无需外部安装）`,
+      }
+    : detectedNode;
   const repoRoot = resolveRepoRoot() ?? null;
-  const cliOk = !!repoRoot && fs.existsSync(path.join(repoRoot, "src", "cli.js"));
+  const workspaceDir = cliWorkspaceDir();
+  const cliOk = embedded || (!!repoRoot && fs.existsSync(path.join(repoRoot, "src", "cli.js")));
   const missingModules: string[] = [];
-  if (repoRoot && cliOk) {
+  if (!embedded && repoRoot && cliOk) {
     for (const name of ["playwright-core", "pdf-parse"]) {
       if (!fs.existsSync(path.join(repoRoot, "node_modules", name, "package.json"))) {
         missingModules.push(name);
       }
     }
   }
-  const modulesOk = cliOk && missingModules.length === 0;
+  const modulesOk = cliOk && (embedded || missingModules.length === 0);
   const browserPath = findBrowserExecutable();
   const browserOk = !!browserPath;
-  const cacheCount = countCacheFiles(repoRoot);
+  const cacheCount = countCacheFiles(workspaceDir);
   const loginWindowOpenAtStart = loginWindowIsOpen();
-  const loginRaw = await checkLogin(node, cliOk, modulesOk, browserOk, repoRoot, browserPath);
+  const loginRaw = await checkLogin(node, cliOk, modulesOk, browserOk, workspaceDir, browserPath);
   const loginWindowOpen = loginWindowOpenAtStart || loginWindowIsOpen();
   const login: LoginCheck =
     loginWindowOpen && !loginRaw.loggedIn
@@ -355,21 +373,25 @@ export async function checkSystem(): Promise<SystemCheckResult> {
       status: cliOk ? "ok" : "fail",
       requiredForLive: true,
       detail: cliOk
-        ? `已找到 src/cli.js · ${repoRoot}`
+        ? embedded
+          ? "已内置查价 CLI 模块（与软件绑定，无需外部 src/cli.js）"
+          : `已找到 src/cli.js · ${repoRoot}`
         : "未找到 src/cli.js；当前安装包只含导入/查看功能，实时查价与自动找料需要包含查价 CLI 的完整版或目录",
-      ...(repoRoot ? { path: repoRoot } : {}),
+      ...(repoRoot && !embedded ? { path: repoRoot } : {}),
     },
     {
       id: "modules",
       label: "CLI 依赖模块",
       status: modulesOk ? "ok" : "fail",
       requiredForLive: true,
-      detail: !cliOk
-        ? "缺少查价 CLI 目录，无法检查/安装模块"
-        : modulesOk
-          ? "playwright-core、pdf-parse 已安装"
-          : `缺少 node_modules：${missingModules.join("、")}`,
-      ...(cliOk && !modulesOk
+      detail: embedded
+        ? "playwright-core、pdf-parse 已内置"
+        : !cliOk
+          ? "缺少查价 CLI 目录，无法检查/安装模块"
+          : modulesOk
+            ? "playwright-core、pdf-parse 已安装"
+            : `缺少 node_modules：${missingModules.join("、")}`,
+      ...(cliOk && !modulesOk && !embedded
         ? { action: "install_modules" as const, actionLabel: "安装依赖模块" }
         : {}),
     },
@@ -380,7 +402,7 @@ export async function checkSystem(): Promise<SystemCheckResult> {
       requiredForLive: true,
       detail: browserOk
         ? `已找到浏览器 · ${browserPath}`
-        : "未找到 Microsoft Edge 或 Google Chrome；实时立创查询需要可见浏览器",
+        : "未找到 Microsoft Edge 或 Google Chrome；实时立创查询需要本机浏览器",
       ...(browserOk
         ? { path: browserPath ?? undefined }
         : { action: "install_browser" as const, actionLabel: "自动安装 Edge" }),
@@ -544,6 +566,7 @@ async function installManagedNode(): Promise<string> {
 }
 
 async function installCliModules(): Promise<string> {
+  if (embeddedCliMode()) return "查价 CLI 依赖模块已内置，无需安装";
   const repoRoot = resolveRepoRoot();
   if (!repoRoot) throw new Error("未找到查价 CLI 目录（src/cli.js），无法安装依赖模块");
   const missing = ["playwright-core", "pdf-parse"].filter(
@@ -617,29 +640,33 @@ export async function installSystemComponent(component: string): Promise<string>
 }
 
 export async function openLoginWindow(): Promise<{ summary: string; profileDir: string }> {
-  const repoRoot = resolveRepoRoot();
-  if (!repoRoot) throw new Error("未找到查价 CLI 目录（src/cli.js），无法打开登录窗口");
-  const node = findNodeInfo();
-  if (!node.sufficient || !node.path) throw new Error("缺少 Node.js ≥ 22，请先自动安装/手动安装 Node.js");
+  const embedded = embeddedCliMode();
+  if (!embedded) {
+    const repoRoot = resolveRepoRoot();
+    if (!repoRoot) throw new Error("未找到查价 CLI 目录（src/cli.js），无法打开登录窗口");
+    const node = findNodeInfo();
+    if (!node.sufficient || !node.path) throw new Error("缺少 Node.js ≥ 22，请先自动安装/手动安装 Node.js");
+  }
   const browserPath = findBrowserExecutable();
   if (!browserPath) throw new Error(`未找到 Edge / Chrome，请先安装浏览器：${EDGE_DOWNLOAD_URL}`);
-  const profileDir = path.join(repoRoot, ".lcsc-profile");
+  const profileDir = path.join(cliWorkspaceDir(), ".lcsc-profile");
   if (loginWindowIsOpen()) {
     return { summary: "登录窗口已打开，请完成登录后关闭窗口，再点「重新检测」", profileDir };
   }
+  const invocation = resolveCliInvocation(
+    ["login-open", "--profile", profileDir],
+    process.env.LCSC_BROWSER_PATH ? {} : { LCSC_BROWSER_PATH: browserPath },
+  );
+  if (!invocation) throw new Error("未找到查价 CLI（src/cli.js），无法打开登录窗口");
   loginWindowStarting = true;
   let child: ChildProcess;
   try {
-    child = spawn(
-      node.path,
-      ["src/cli.js", "login-open", "--profile", profileDir],
-      {
-        cwd: repoRoot,
-        env: cliEnvFor(browserPath),
-        windowsHide: true,
-        stdio: ["ignore", "pipe", "pipe"],
-      },
-    );
+    child = spawn(invocation.command, invocation.args, {
+      cwd: invocation.cwd,
+      env: invocation.env,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
   } catch (error) {
     loginWindowStarting = false;
     throw new Error(`打开立创登录窗口失败：${error instanceof Error ? error.message : String(error)}`);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { postRevealTmpDir, type ProjectExportResult, type QuoteResult } from "./api";
 import DetailDrawer from "./DetailDrawer";
+import QuoteModal from "./QuoteModal";
 import { Icon } from "./icons";
 import { DECISION_LABEL, LEVEL_LABEL, ORIGIN_LABEL, SNAPSHOT_DATE, passiveGroups } from "./data";
 import {
@@ -15,6 +16,7 @@ import {
   type ProjectState,
   type ReviewItem,
   type ReviewRules,
+  type SystemCheckResult,
   type View,
 } from "./types";
 import {
@@ -135,6 +137,10 @@ export default function ReviewPage({
   onSelectCandidate,
   onRunStrategy,
   onQuote,
+  silentLookup,
+  systemCheck,
+  systemCheckLoading,
+  onRefreshSystemCheck,
   onOpenSearch,
   onDeleteCache,
   pickerPick,
@@ -163,7 +169,11 @@ export default function ReviewPage({
   onBulkDecision: (itemIds: string[]) => Promise<{ summary: string; applied: number; skipped: number }>;
   onSelectCandidate: (itemId: string, candidateId: string) => void;
   onRunStrategy: () => Promise<void>;
-  onQuote: (force?: boolean) => Promise<QuoteResult>;
+  onQuote: (force?: boolean, silent?: boolean) => Promise<QuoteResult>;
+  silentLookup: boolean;
+  systemCheck: SystemCheckResult | null;
+  systemCheckLoading: boolean;
+  onRefreshSystemCheck: (silent?: boolean) => Promise<void>;
   onOpenSearch: (itemId: string, query?: string) => void | Promise<void>;
   onDeleteCache: (itemId: string) => Promise<{ summary: string; deleted: number; deletedFiles: string[] }>;
   pickerPick?: PickerPick | null;
@@ -208,6 +218,7 @@ export default function ReviewPage({
   const [strategyRunning, setStrategyRunning] = useState(false);
   const [bulkApproveRunning, setBulkApproveRunning] = useState(false);
   const [quoteRunning, setQuoteRunning] = useState(false);
+  const [quoteDialog, setQuoteDialog] = useState<{ force: boolean; interrupted?: string } | null>(null);
   const [submitRunning, setSubmitRunning] = useState(false);
   const [exportRunning, setExportRunning] = useState(false);
   const [revealRunning, setRevealRunning] = useState(false);
@@ -231,17 +242,23 @@ export default function ReviewPage({
     }
   };
 
-  const handleQuote = async (force = false) => {
+  const handleQuote = async (force = false, silent?: boolean) => {
     if (quoteRunning) return;
     setQuoteRunning(true);
     try {
-      const result = await onQuote(force);
-      setQuotePath(result.quotePath ?? null);
+      const result = await onQuote(force, silent);
+      if (result.interrupted) setQuoteDialog({ force: false, interrupted: result.interrupted });
+      else setQuotePath(result.quotePath ?? null);
     } catch {
       // App already surfaces the API error.
     } finally {
       setQuoteRunning(false);
     }
+  };
+
+  const openQuoteDialog = (force = false) => {
+    if (quoteRunning || items.length === 0) return;
+    setQuoteDialog({ force });
   };
 
   const handleSubmitVersion = async () => {
@@ -559,7 +576,7 @@ export default function ReviewPage({
               disabled={quoteRunning || items.length === 0}
               title="按解析出的型号/立创编号查价并估算整板成本"
               onClick={() => {
-                void handleQuote();
+                openQuoteDialog();
               }}
             >
               <Icon name={quoteRunning ? "refresh" : "shopping"} size={14} />
@@ -586,7 +603,7 @@ export default function ReviewPage({
                 disabled={quoteRunning || items.length === 0}
                 onClick={(event) => {
                   event.currentTarget.closest("details")?.removeAttribute("open");
-                  void handleQuote(true);
+                  openQuoteDialog(true);
                 }}
               >
                 重新查价
@@ -747,7 +764,7 @@ export default function ReviewPage({
                   : "按解析出的型号/立创编号查价并估算整板成本"
               }
               onClick={() => {
-                void handleQuote(quotedItems > 0);
+                openQuoteDialog(quotedItems > 0);
               }}
             >
               <Icon name={quoteRunning ? "refresh" : "shopping"} size={13} />
@@ -1166,7 +1183,11 @@ export default function ReviewPage({
                         </span>
                         <span className="qty">{item.qtyLabel ?? `×${item.qty}`}</span>
                       </div>
-                      <div className="cell-sub">{item.fnLabel}</div>
+                      <div className="cell-sub">
+                        {item.tags?.includes("未命中原型号") && <strong title="按参数估价，原型号未查到">参数估价 · </strong>}
+                        {item.tags?.includes("原型号冲突") && <strong title="候选按参数估价，原型号与目录参数不符">型号冲突 · </strong>}
+                        {item.fnLabel}
+                      </div>
                     </td>
                     <td className="c-orig">
                       {item.origBrand || item.origMpn || item.origLcsc || item.origPackage ? (
@@ -1182,7 +1203,7 @@ export default function ReviewPage({
                             <span className="sep">·</span>
                             {item.origLcsc ? <span className="mono">{item.origLcsc}</span> : <span>—</span>}
                             <span className="sep">·</span>
-                            <span>{item.origPackage || "—"}</span>
+                            <span title={item.origNote}>{item.origPackage || "—"}{item.tags?.includes("阻容估算") ? "（估）" : ""}</span>
                           </div>
                         </>
                       ) : (
@@ -1492,6 +1513,25 @@ export default function ReviewPage({
         onApplyAdjust={onApplyAdjust}
         onSubmitVersion={onSubmitVersion}
       />
+
+      {quoteDialog ? (
+        <QuoteModal
+          force={quoteDialog.force}
+          interrupted={quoteDialog.interrupted}
+          itemCount={items.length}
+          initialSilent={silentLookup}
+          systemCheck={systemCheck}
+          systemCheckLoading={systemCheckLoading}
+          onRefreshSystemCheck={onRefreshSystemCheck}
+          onClose={() => setQuoteDialog(null)}
+          onConfirm={(silent) => {
+            const force = quoteDialog.force;
+            setQuoteDialog(null);
+            void handleQuote(force, silent);
+          }}
+          toast={toast}
+        />
+      ) : null}
         </>
       )}
     </div>

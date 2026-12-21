@@ -31,7 +31,7 @@ export async function createEngine({ engine = 'auto', logger = () => {}, ...opts
   }
   const e = new EdgeEngine({ ...opts, logger });
   await e.start();
-  logger('浏览器引擎：本机 Edge/Chrome（Playwright 持久化 profile）');
+  logger(`浏览器引擎：本机 Edge/Chrome（${e.headless ? '静默无头' : '可见'} · Playwright 持久化 profile）`);
   return e;
 }
 
