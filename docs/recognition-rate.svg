@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" aria-labelledby="title desc">
+  <title id="title">立创商城元器件识别率</title>
+  <desc id="desc">50 个公开项目固定离线缓存评测：PDF 位号与标称值精确率 99.06%、召回率 95.00%；PDF 位号与型号精确率 92.57%、召回率 53.71%；PDF 查料精确率 73.58%、召回率 54.51%；原始 BOM 查料精确率 100%、召回率 57.74%；隐去供应商编号精确率 100%、召回率 62.82%；隐去供应商编号及厂商型号精确率 97.78%、召回率 61.85%。</desc>
+  <rect x="0" y="0" width="900" height="470" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif">
+    <text x="28" y="36" font-size="20" font-weight="700" fill="#111827">识别率（50 个公开项目 · 固定离线缓存）</text>
+    <text x="28" y="59" font-size="12" fill="#6b7280">单位：%　·　最新评测结果</text>
+
+    <g transform="translate(684, 28)">
+      <rect x="0" y="0" width="12" height="12" rx="2" fill="#2563eb"/>
+      <text x="18" y="11" font-size="12" fill="#374151">精确率</text>
+      <rect x="86" y="0" width="12" height="12" rx="2" fill="#16a34a"/>
+      <text x="104" y="11" font-size="12" fill="#374151">召回率</text>
+    </g>
+
+    <g font-size="11" fill="#9ca3af" text-anchor="middle">
+      <text x="300" y="96">0</text>
+      <text x="430" y="96">25</text>
+      <text x="560" y="96">50</text>
+      <text x="690" y="96">75</text>
+      <text x="820" y="96">100%</text>
+    </g>
+    <g stroke="#e5e7eb" stroke-width="1">
+      <line x1="300" y1="106" x2="300" y2="430"/>
+      <line x1="430" y1="106" x2="430" y2="430"/>
+      <line x1="560" y1="106" x2="560" y2="430"/>
+      <line x1="690" y1="106" x2="690" y2="430"/>
+      <line x1="820" y1="106" x2="820" y2="430"/>
+    </g>
+
+    <!-- rows: 6 rows, start y=116, row height 52; bars: 14px high -->
+    <g font-size="13" fill="#374151" text-anchor="end">
+      <text x="280" y="135">PDF 位号与标称值</text>
+      <text x="280" y="187">PDF 位号与型号</text>
+      <text x="280" y="239">PDF 查料（逐位号）</text>
+      <text x="280" y="291">BOM 原始文件查料</text>
+      <text x="280" y="343">BOM 隐去供应商编号</text>
+      <text x="280" y="395">BOM 隐去供应商编号及厂商型号</text>
+    </g>
+
+    <!-- PDF 位号与标称值: 99.06 / 95.00 -->
+    <rect x="300" y="118" width="515.1" height="14" rx="2" fill="#2563eb"/>
+    <rect x="300" y="136" width="494" height="14" rx="2" fill="#16a34a"/>
+    <g font-size="11" fill="#374151">
+      <text x="821" y="129">99.06</text>
+      <text x="800" y="147">95.00</text>
+    </g>
+
+    <!-- PDF 位号与型号: 92.57 / 53.71 -->
+    <rect x="300" y="170" width="481.4" height="14" rx="2" fill="#2563eb"/>
+    <rect x="300" y="188" width="279.3" height="14" rx="2" fill="#16a34a"/>
+    <g font-size="11" fill="#374151">
+      <text x="787" y="181">92.57</text>
+      <text x="585" y="199">53.71</text>
+    </g>
+
+    <!-- PDF 查料（逐位号）: 73.58 / 54.51 -->
+    <rect x="300" y="222" width="382.6" height="14" rx="2" fill="#2563eb"/>
+    <rect x="300" y="240" width="283.5" height="14" rx="2" fill="#16a34a"/>
+    <g font-size="11" fill="#374151">
+      <text x="689" y="233">73.58</text>
+      <text x="590" y="251">54.51</text>
+    </g>
+
+    <!-- BOM 原始文件查料: 100.00 / 57.74 -->
+    <rect x="300" y="274" width="520" height="14" rx="2" fill="#2563eb"/>
+    <rect x="300" y="292" width="300.2" height="14" rx="2" fill="#16a34a"/>
+    <g font-size="11" fill="#374151">
+      <text x="826" y="285">100.00</text>
+      <text x="607" y="303">57.74</text>
+    </g>
+
+    <!-- BOM 隐去供应商编号: 100.00 / 62.82 -->
+    <rect x="300" y="326" width="520" height="14" rx="2" fill="#2563eb"/>
+    <rect x="300" y="344" width="326.7" height="14" rx="2" fill="#16a34a"/>
+    <g font-size="11" fill="#374151">
+      <text x="826" y="337">100.00</text>
+      <text x="633" y="355">62.82</text>
+    </g>
+
+    <!-- BOM 隐去供应商编号及厂商型号: 97.78 / 61.85 -->
+    <rect x="300" y="378" width="508.5" height="14" rx="2" fill="#2563eb"/>
+    <rect x="300" y="396" width="321.6" height="14" rx="2" fill="#16a34a"/>
+    <g font-size="11" fill="#374151">
+      <text x="814" y="389">97.78</text>
+      <text x="628" y="407">61.85</text>
+    </g>
+
+    <text x="28" y="453" font-size="11" fill="#6b7280">数据来源：eval/README.md · 精确率 = 返回结果中正确比例，召回率 = 全部可评项中找对比例</text>
+  </g>
+</svg>
