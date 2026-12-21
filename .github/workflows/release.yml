@@ -1,0 +1,70 @@
+name: Release Windows package
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          npm ci
+          npm --prefix apps/desktop ci
+
+      - name: Build Windows executable
+        shell: pwsh
+        run: npm --prefix apps/desktop run build:exe
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart("v")
+          $artifact = "BOM-tools-$version-win-x64.zip"
+          Compress-Archive -LiteralPath "apps/desktop/release/BOM tools.exe" -DestinationPath $artifact -Force
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $artifact).Hash.ToLowerInvariant()
+          "$hash  $artifact" | Out-File -FilePath "$artifact.sha256" -Encoding ascii
+          "ARTIFACT=$artifact" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $notes = @"
+          ## BOM tools $tag
+
+          - Windows x64 免安装单文件版本（`BOM tools.exe`）
+          - 支持导入原理图 PDF / KiCad 工程和 BOM CSV，自动识别并查料
+          - 运行要求：Windows 10/11 x64 + Microsoft Edge 或 WebView2 Runtime
+
+          附件包含打包文件与 SHA256 校验值。
+          "@
+          $notes | Out-File -FilePath release-notes.md -Encoding utf8
+          $artifact = $env:ARTIFACT
+          gh release create $tag $artifact "$artifact.sha256" --title "BOM tools $tag" --notes-file release-notes.md --verify-tag
